@@ -35,6 +35,6 @@ public class NectarConfig {
         return new Turret(hwMap.get(DcMotorEx.class, flywheel), hwMap.get(DcMotor.class, feedMotor), hwMap.get(Servo.class, driveServo),
                 hwMap.get(AnalogInput.class, driveServoFourthWire), hwMap.get(Servo.class, hoodServo),
                 new PIDController(p, i, d), tel, hoodMax, hoodMin, maxDistance, launcherMinSpeed,
-                launcherMaxSpeed, maxTurretRot, minTurretRot);
+                launcherMaxSpeed, maxTurretRot, minTurretRot, hwMap);
     }
 }

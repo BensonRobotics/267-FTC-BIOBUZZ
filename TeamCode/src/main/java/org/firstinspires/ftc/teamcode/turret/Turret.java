@@ -7,13 +7,17 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.controller.PIDController;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.vision.VisionPortal;
+import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
 
@@ -41,10 +45,13 @@ public class Turret {
     DcMotor feedMotor;
     PIDController PID;
     Telemetry telemetry;
+    AprilTagProcessor processor;
+    VisionPortal visionPortal;
+    HardwareMap hardwareMap;
 
     public Turret(DcMotorEx flywheelInput, DcMotor feedMotorInput, Servo turretInput, AnalogInput turretFourthWireInput, Servo hoodInput, PIDController pid, Telemetry telemetryInput,
                   double hoodMaxInput, double hoodMinInput, double maxDistanceInput, double launcherMinSpeedInput,
-                  double launcherMaxSpeedInput, double maxTurretRotInput, double minTurretRotInput){
+                  double launcherMaxSpeedInput, double maxTurretRotInput, double minTurretRotInput, HardwareMap hwmap){
         flywheel = flywheelInput;
         feedMotor = feedMotorInput;
         turret = turretInput;
@@ -59,6 +66,12 @@ public class Turret {
         launcherMaxSpeed = launcherMaxSpeedInput;
         maxTurretRot = maxTurretRotInput;
         minTurretRot = minTurretRotInput;
+        hardwareMap = hwmap;
+    }
+
+    public void Initialize(){
+        processor = AprilTagProcessor.easyCreateWithDefaults();
+        visionPortal = VisionPortal.easyCreateWithDefaults(hardwareMap.get(WebcamName.class, "Webcam"));
     }
 
     public void FindTag(List<LLResultTypes.FiducialResult> tags, boolean launcherOn, double heading){

@@ -23,6 +23,7 @@ import org.firstinspires.ftc.teamcode.util.Configuration;
 import org.firstinspires.ftc.teamcode.util.MenuHandler;
 import org.firstinspires.ftc.teamcode.util.MenuOption;
 import org.firstinspires.ftc.teamcode.util.StartingPos;
+import org.firstinspires.ftc.teamcode.util.TagGroup;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
@@ -31,6 +32,8 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.controller.PIDController;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "TeleOp", group = "Comp")
@@ -91,7 +94,32 @@ public class TeleOp extends LinearOpMode {
     public double powerCompensation;
     boolean feedAllowed = false;
 
-
+    public final TagGroup[] tags = {
+            new TagGroup(new int[]{
+                    30,
+                    31,
+                    32,
+                    33
+            }, "Red Scoring"),
+            new TagGroup(new int[]{
+                    34,
+                    35,
+                    36,
+                    37
+            }, "Red Audience"),
+            new TagGroup(new int[]{
+                    42,
+                    43,
+                    44,
+                    45
+            }, "Blue Scoring"),
+            new TagGroup(new int[]{
+                    38,
+                    39,
+                    40,
+                    41
+            }, "Blue Audience")
+    };
     @Override
     public void runOpMode() {
         localizer = new PinpointLocalizer(hardwareMap, Constants.localizerConfig);
@@ -103,7 +131,7 @@ public class TeleOp extends LinearOpMode {
             localizer.setPose(Configuration.endingPos);
             Configuration.endingPos = null;
         } else {
-            telemetry.addLine("Align turret with markings");
+            telemetry.addLine("Align turrets with markings");
             telemetry.update();
             pollenTurretDrive.setTargetPosition(0);
             //Reset pollen turret drive motor encoder
@@ -219,11 +247,22 @@ public class TeleOp extends LinearOpMode {
             //Init variables for closest tag
             LLResultTypes.FiducialResult closestTag = null;
             double closestTagDistance = Double.POSITIVE_INFINITY;
+            int closestTagGroupIdx = -1;
+            Pose3D averagePose = null;
+
 
             //Find closest april tag
+            TagGroup targetGroup = null;
+            for(TagGroup tagGroup : tags){
+                if(Collections.singletonList(tagGroup.tags).contains(fiducials.get(0).getFiducialId())){
+                    targetGroup = tagGroup;
+                }
+            }
             for (LLResultTypes.FiducialResult fiducial : fiducials) {
                 Pose3D robotPose = fiducial.getRobotPoseTargetSpace();
+                if(Collections.singletonList(targetGroup.tags).contains(fiducial)){
 
+                }
 
                 double distance = -robotPose.getPosition().z;
                 if (distance < closestTagDistance) {
