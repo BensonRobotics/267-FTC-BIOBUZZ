@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.util;
 
-import static org.firstinspires.ftc.teamcode.obselete.LauncherProto.lerp;
+
+import static com.pedropathing.utils.Utils.lerp;
 
 import com.pedropathing.localization.Localizer;
 import com.pedropathing.revhub.localizers.PinpointLocalizer;

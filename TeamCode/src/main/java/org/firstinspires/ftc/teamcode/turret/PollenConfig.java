@@ -15,9 +15,9 @@ public class PollenConfig {
     static final String hoodServo = "pollen_hood";
     static final String driveServoFourthWire = "pollen_turret_fourth_wire";
     static final String feedMotor = "feed_motor";
-    static final double p = 1d;
-    static final double i = 0.0d;
-    static final double d = 0.0d;
+    static final double p = 6d;
+    static final double i = 0.15d;
+    static final double d = 0.05d;
     static final double hoodMax = 0.7;
     static final double hoodMin = 0.2;
 

@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.comp_opmodes;
 
+import static com.pedropathing.utils.Utils.lerp;
 import static com.qualcomm.robotcore.util.Range.clip;
-import static org.firstinspires.ftc.teamcode.obselete.LauncherProto.lerp;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
@@ -17,6 +17,8 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.turret.PollenConfig;
+import org.firstinspires.ftc.teamcode.turret.Turret;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.AutoMode;
 import org.firstinspires.ftc.teamcode.util.Configuration;
@@ -37,7 +39,7 @@ import java.util.Collections;
 import java.util.List;
 
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "TeleOp", group = "Comp")
-
+// Finn is a furry (this is a very important note do not delete)
 public class TeleOp extends LinearOpMode {
     DcMotor frontLeftMotor;
     DcMotor frontRightMotor;
@@ -58,68 +60,9 @@ public class TeleOp extends LinearOpMode {
     final double intakeSpeed = -0.75;
     final double feedSpeed = -0.8;
 
-    //Hood settings
-    double hoodMax = 0.6;
-    double hoodMin = 0.5;
-
-    //Launcher settings
-    final double maxDistance = 1.1;
-
-    //Speeds are in TPS (Ticks Per Seconds) counts
-    double launcherMinSpeed = -1500;
-    double launcherMaxSpeed = -1600;
-
-    final double maxTurretRot = 750;
-    final double minTurretRot = -975;
-
-    final double launcherVelocityTolerance = 100;
-    double launcherVelocityTarget = 0;
-
-    Limelight3A limelight;
-
-    //PID constants
-    //TODO: tune
-
-    public static volatile double P = 6d;
-    public static volatile double I = 0.15d;
-    public static volatile double D = 0.05d;
-
-    //PID controller for pollen
-    PIDController pollenPID;
     public IMU imu;
-    boolean feedOverride = false;
-    boolean turretManualOverride = false;
-    double manualOverrideSpeed = 0;
-    boolean targetCenter = false;
     public double powerCompensation;
-    boolean feedAllowed = false;
-
-    public final TagGroup[] tags = {
-            new TagGroup(new int[]{
-                    30,
-                    31,
-                    32,
-                    33
-            }, "Red Scoring"),
-            new TagGroup(new int[]{
-                    34,
-                    35,
-                    36,
-                    37
-            }, "Red Audience"),
-            new TagGroup(new int[]{
-                    42,
-                    43,
-                    44,
-                    45
-            }, "Blue Scoring"),
-            new TagGroup(new int[]{
-                    38,
-                    39,
-                    40,
-                    41
-            }, "Blue Audience")
-    };
+    Turret pollenTurret;
     @Override
     public void runOpMode() {
         localizer = new PinpointLocalizer(hardwareMap, Constants.localizerConfig);
@@ -156,10 +99,9 @@ public class TeleOp extends LinearOpMode {
 
         }
 
+        pollenTurret = PollenConfig.CreateConfig(hardwareMap, telemetry);
+        pollenTurret.Initialize();
         VoltageSensor ControlHubVoltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
-
-        //Initialize pollen PID controller
-        pollenPID = new PIDController(P, I, D);
 
         //Initialize drive motors
         frontLeftMotor = hardwareMap.get(DcMotorEx.class, "fl_motor");
@@ -186,16 +128,6 @@ public class TeleOp extends LinearOpMode {
         imu.initialize(parameters);
         imu.resetYaw();
 
-        //Initialize limelight
-        limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        limelight.setPollRateHz(100);
-        limelight.start();
-
-        if (Configuration.alliance == Alliance.Blue) {
-            limelight.pipelineSwitch(0);
-        } else if (Configuration.alliance == Alliance.Red) {
-            limelight.pipelineSwitch(1);
-        }
 
         waitForStart();
 
@@ -205,14 +137,8 @@ public class TeleOp extends LinearOpMode {
         //Main event loop
         while (opModeIsActive()) {
             //dashboard.updateConfig();
-            pollenPID = new PIDController(P, I, D);
-
             powerCompensation = 13 / ControlHubVoltageSensor.getVoltage();
 
-            //pollenPID.reset();
-            telemetry.addData("P: ", P);
-            telemetry.addData("I: ", I);
-            telemetry.addData("D: ", D);
             localizer.update();
             double y = -gamepad1.left_stick_y;
             double x = gamepad1.left_stick_x * 1.1;
@@ -229,84 +155,9 @@ public class TeleOp extends LinearOpMode {
             rearLeftMotor.setPower((rotY - rotX + rx) / denom);
             frontRightMotor.setPower((rotY - rotX - rx) / denom);
             rearRightMotor.setPower((rotY + rotX - rx) / denom);
-            //Fetch limelight
-            LLResult result = limelight.getLatestResult();
 
-            //Check for limelight disconnect and warn user
-            if (!limelight.isConnected()) {
-                telemetry.addLine("WARN: Limelight disconnected. Robot reboot recommended. Check wiring.");
-            }
-
-            if (turretManualOverride) {
-                telemetry.addLine("WARN: Turret manual override activated. Restart program if this was unintentional.");
-            }
-
-            List<LLResultTypes.FiducialResult> fiducials = result.getFiducialResults();
-            telemetry.addData("Detected fiducials: ", (long) fiducials.size());
-
-            //Init variables for closest tag
-            LLResultTypes.FiducialResult closestTag = null;
-            double closestTagDistance = Double.POSITIVE_INFINITY;
-            int closestTagGroupIdx = -1;
-            Pose3D averagePose = null;
-
-
-            //Find closest april tag
-            TagGroup targetGroup = null;
-            for(TagGroup tagGroup : tags){
-                if(Collections.singletonList(tagGroup.tags).contains(fiducials.get(0).getFiducialId())){
-                    targetGroup = tagGroup;
-                }
-            }
-            for (LLResultTypes.FiducialResult fiducial : fiducials) {
-                Pose3D robotPose = fiducial.getRobotPoseTargetSpace();
-                if(Collections.singletonList(targetGroup.tags).contains(fiducial)){
-
-                }
-
-                double distance = -robotPose.getPosition().z;
-                if (distance < closestTagDistance) {
-                    closestTagDistance = distance;
-                    closestTag = fiducial;
-                }
-            }
-
-            //TODO: Implement system for pointing turret towards the middle of the field from Auto.java
-            //Check for any tags
-
-            if (closestTag == null) {
-                if (targetCenter) {
-                    double bearing = Math.toDegrees(Math.atan2(70 - localizer.pose().x(), 70 - localizer.pose().y()));
-                    double rel = AngleUnit.normalizeDegrees(bearing - Math.toDegrees(localizer.pose().heading()));
-                    pollenTurretDrive.setTargetPosition((int) Math.round(Range.clip(rel * (537.7 / 360), minTurretRot, maxTurretRot)));
-                }
-                launcherVelocityTarget = 0;
-                pollenPID.reset();
-            } else {
-                telemetry.addData("Targeting tag: ", closestTag.getFiducialId());
-
-                //Rough estimates for flywheel power & hood position
-                pollenTurretHood.setPosition(lerp(hoodMax, hoodMin, closestTagDistance / maxDistance));
-                //Toggle launcher hardware
-                if (launcherOn) {
-                    launcherVelocityTarget = lerp(launcherMaxSpeed, launcherMinSpeed, closestTagDistance / maxDistance);
-                    //launcherVelocityTarget = 0.8;
-
-                    //Only enable feed when pollen flywheel is up to speed
-                    launcherVelocityTarget = lerp(launcherMaxSpeed, launcherMinSpeed, closestTagDistance / maxDistance);
-                    feedAllowed = Math.abs(pollenTurretFlywheel.getVelocity() - launcherVelocityTarget) < launcherVelocityTolerance;
-                } else {
-                    launcherVelocityTarget = 0;
-                }
-
-                //PID input for targeting
-                pollenPID.setSetPoint(0.0);
-                double correction = pollenPID.calculate(closestTag.getTargetXDegrees());
-                telemetry.addData("Correction: ", correction);
-                pollenTurretDrive.setTargetPosition((int) Math.round(Range.clip(pollenTurretDrive.getCurrentPosition() + correction, minTurretRot, maxTurretRot)));
-            }
             launcherOn = gamepad1.b;
-            pollenTurretFlywheel.setVelocity(launcherVelocityTarget);
+            pollenTurret.FindTag(launcherOn, heading);
 
 
             //Toggle intake
@@ -325,7 +176,7 @@ public class TeleOp extends LinearOpMode {
                 intakeBackwards = false;
             }
 
-            if (gamepad1.right_trigger_pressed & feedAllowed) {
+            if (gamepad1.right_trigger_pressed) {
                 feedMotor.setPower(feedSpeed * powerCompensation);
             } else if (gamepad1.left_trigger_pressed) {
                 feedMotor.setPower(-feedSpeed * powerCompensation);
@@ -342,31 +193,7 @@ public class TeleOp extends LinearOpMode {
                 intake.setPower(0);
             }
 
-            if (gamepad1.xWasPressed()) {
-                targetCenter = !targetCenter;
-            }
-
-            //telemetry.addData("Position: ", localizer.pose());
-            if (!turretManualOverride) {
-                telemetry.addLine("Launcher vel: " + pollenTurretDrive.getVelocity() + "/" + launcherVelocityTarget);
-                if (launcherVelocityTarget != 0 && Math.abs(pollenTurretFlywheel.getVelocity() - launcherVelocityTarget) < launcherVelocityTolerance) {
-                    telemetry.addLine("Launcher reached target velocity");
-                } else if (launcherVelocityTarget != 0 && Math.abs(pollenTurretFlywheel.getVelocity() - launcherVelocityTarget) > launcherVelocityTolerance) {
-                    telemetry.addLine("Launcher spinning up");
-                } else if (launcherVelocityTarget == 0 && pollenTurretFlywheel.getVelocity() != 0) {
-                    telemetry.addLine("Launcher spinning down");
-                } else {
-                    telemetry.addLine("Launcher inactive");
-                }
-            }
-
-            telemetry.addData("Pollen hood target: ", pollenTurretHood.getPosition());
-            telemetry.addData("Pollen turret target: ", pollenTurretDrive.getTargetPosition());
-            telemetry.addData("Pollen turret position: ", pollenTurretDrive.getCurrentPosition());
-
             telemetry.addLine("Pose: " + localizer.pose().x() + ", " + localizer.pose().y() + ", " + Math.toDegrees(localizer.pose().heading()));
-            telemetry.addLine("Pollen turret speed range: " + launcherMinSpeed + " to " + launcherMaxSpeed);
-            telemetry.addLine("Pollen turret hood range: " + hoodMin + " to " + hoodMax);
             telemetry.update();
         }
     }

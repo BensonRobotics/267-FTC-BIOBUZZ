@@ -2,9 +2,8 @@ package org.firstinspires.ftc.teamcode.comp_opmodes;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import static com.pedropathing.utils.Utils.lerp;
 import static com.qualcomm.robotcore.util.Range.clip;
-import static org.firstinspires.ftc.teamcode.obselete.LauncherProto.lerp;
-
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
@@ -211,6 +210,8 @@ public class Auto extends LinearOpMode {
             } else if (gamepad1.dpadLeftWasPressed()) {
                 menuHandler.EditCurrentSelection(-1);
             }
+
+
 
             //Finish menu and export
             if (gamepad1.startWasPressed()) {
