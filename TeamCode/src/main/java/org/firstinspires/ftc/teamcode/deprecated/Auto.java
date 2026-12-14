@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.comp_opmodes;
+package org.firstinspires.ftc.teamcode.deprecated;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
@@ -39,7 +39,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-@Autonomous(name = "Auto", group = "Comp", preselectTeleOp = "TeleOp")
+@Deprecated
 public class Auto extends LinearOpMode {
     DcMotor intake;
     DcMotor feedMotor;
