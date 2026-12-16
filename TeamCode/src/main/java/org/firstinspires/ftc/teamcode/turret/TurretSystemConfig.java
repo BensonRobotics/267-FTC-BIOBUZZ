@@ -24,10 +24,33 @@ public class TurretSystemConfig {
      * The maximum rotation of the axon servos
      */
     public static double axonRotLimit = 350;
+
+    /**
+     * The field pose of the red scoring-side hive
+     */
     public static Pose redScoringHivePose = new Pose(57.5, 82.5);
+    /**
+     * The field pose of the red audience-side hive
+     */
     public static Pose redAudienceHivePose = new Pose(57.5, 57.5);
+    /**
+     * The field pose of the blue scoring-side hive
+     */
     public static Pose blueScoringHivePose = new Pose(84, 84);
+    /**
+     * The field pose of the blue audience-side hive
+     */
     public static Pose blueAudienceHivePose = new Pose(84, 59);
+
+    /**
+     * The amount of time (in ms) before the last camera data frame is considered "expired"
+     */
+    public static double camDataExpiryTime = 500;
+
+    /**
+     * The amount the error (bearing) from the camera affects the odometry calculated position
+     */
+    public static double cameraErrorInfluence = 0.3;
 
     //============= Nectar turret variables =============
     /**
@@ -68,6 +91,15 @@ public class TurretSystemConfig {
      */
     public static Pose nectarTurretOffsetFromBot;
 
+    /**
+     * The voltage feedback of the nectar Axon servo when its commanded position is 0
+     */
+    public static double nectarTurretAxonZeroPositionVoltage;
+    /**
+     * The voltage feedback of the nectar Axon servo when its commanded position is 1
+     */
+    public static double nectarTurretAxonOnePositionVoltage;
+
 
     //============= Pollen turret variables =============
     /**
@@ -107,6 +139,16 @@ public class TurretSystemConfig {
      * The pollen turret's offset from the center of the robot (used for aiming)
      */
     public static Pose pollenTurretOffsetFromBot;
+
+    /**
+     * The voltage feedback of the pollen Axon servo when its commanded position is 0
+     */
+    public static double pollenTurretAxonZeroPositionVoltage;
+    /**
+     * The voltage feedback of the pollen Axon servo when its commanded position is 1
+     */
+    public static double pollenTurretAxonOnePositionVoltage;
+
 
     // Configure Gson to include static fields (only exclude transient fields)
     private static final Gson gson = new GsonBuilder()

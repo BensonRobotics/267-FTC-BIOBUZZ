@@ -2,8 +2,6 @@ package org.firstinspires.ftc.teamcode.turret;
 
 import static org.firstinspires.ftc.teamcode.util.Wrap.wrap;
 
-import android.graphics.Bitmap;
-
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -13,11 +11,9 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.Configuration;
+import org.firstinspires.ftc.teamcode.util.TurretAimingMode;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
-import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
-import org.firstinspires.ftc.teamcode.util.Wrap;
 
 import java.util.List;
 
@@ -33,12 +29,36 @@ public class TurretSystem {
     public Servo nectarTurretDrive;
     public AnalogInput nectarTurretDrivePosition;
     private long lastCamUpdateTime;
+    private double visionOffset = 0;
+    private double ftcPoseY = 0;
+    private TurretAimingMode aimingMode;
+
+
+    public void Initialize(HardwareMap hwMap, Telemetry tel, TurretAimingMode aim){
+        hardwareMap = hwMap;
+        telemetry = tel;
+
+        pollenTurretHood = hardwareMap.get(Servo.class, "pollen_turret_hood");
+        pollenTurretDrive = hardwareMap.get(Servo.class, "pollen_turret_servo");
+        pollenTurretDrivePosition = hardwareMap.get(AnalogInput.class, "pollen_turret_position");
+
+        nectarTurretDrive = hardwareMap.get(Servo.class, "nectar_turret_servo");
+        nectarTurretHood = hardwareMap.get(Servo.class, "nectar_turret_hood");
+        nectarTurretDrivePosition = hardwareMap.get(AnalogInput.class, "nectar_turret_position");
+
+        nectarTurretFlywheel = hardwareMap.get(DcMotorEx.class, "nectar_turret_flywheel");
+        pollenTurretFlywheel = hardwareMap.get(DcMotorEx.class, "pollen_turret_flywheel");
+        
+    }
 
     public void AimTurrets(Pose botPose, List<AprilTagDetection> camData){
 
-        double pollenTurretRotDegrees = (pollenTurretDrivePosition.getVoltage() / pollenTurretDrivePosition.getMaxVoltage()) * 360;
-        double nectarTurretRotDegrees = (nectarTurretDrivePosition.getVoltage() / nectarTurretDrivePosition.getMaxVoltage()) * 360;
-        Pose odoTargetPose = null;
+        double span = TurretSystemConfig.pollenTurretAxonOnePositionVoltage
+                - TurretSystemConfig.pollenTurretAxonZeroPositionVoltage;
+
+        double pollenTurretRotDegrees = (pollenTurretDrivePosition.getVoltage() - TurretSystemConfig.pollenTurretAxonZeroPositionVoltage) / span * 350;
+
+        Pose odoTargetPose;
         if(botPose.y() > 70){
             if(Configuration.alliance == Alliance.Blue){
                 odoTargetPose = TurretSystemConfig.blueScoringHivePose;
@@ -62,13 +82,24 @@ public class TurretSystem {
         double aimPollen = Math.atan2(odoTargetPose.y() - pollenTurretPose.y(), odoTargetPose.x() - pollenTurretPose.x()) - botPose.heading();
         double aimNectar = Math.atan2(odoTargetPose.y() - nectarTurretPose.y(), odoTargetPose.x() - nectarTurretPose.x()) - botPose.heading();
 
-        if(camData == null){
-            if((System.nanoTime() - lastCamUpdateTime) / 1_000_000.0 > 500){
-                pollenTurretDrive.setPosition(wrap(Math.toDegrees(aimPollen), TurretSystemConfig.axonRotLimit) / 360);
-                nectarTurretDrive.setPosition(wrap(Math.toDegrees(aimNectar), TurretSystemConfig.axonRotLimit) / 360);
-            }
+        if((System.currentTimeMillis() - lastCamUpdateTime) > TurretSystemConfig.camDataExpiryTime){
+            pollenTurretDrive.setPosition(wrap(Math.toDegrees(aimPollen), TurretSystemConfig.axonRotLimit) / 360);
+            nectarTurretDrive.setPosition(wrap(Math.toDegrees(aimNectar), TurretSystemConfig.axonRotLimit) / 360);
         }
         else{
+            double phi = Math.toRadians(pollenTurretRotDegrees + visionOffset);
+
+            double tx = TurretSystemConfig.pollenTurretOffsetFromBot.x() + ftcPoseY * Math.cos(phi);
+            double ty = TurretSystemConfig.pollenTurretOffsetFromBot.y() + ftcPoseY * Math.sin(phi);
+
+            double nectarTurretAngle = Math.atan2(ty - TurretSystemConfig.nectarTurretOffsetFromBot.y(), tx - TurretSystemConfig.nectarTurretOffsetFromBot.x());
+
+            pollenTurretDrive.setPosition(wrap(Math.toDegrees(aimPollen) + visionOffset, TurretSystemConfig.axonRotLimit) / 360);
+            nectarTurretDrive.setPosition(wrap(Math.toDegrees(nectarTurretAngle), TurretSystemConfig.axonRotLimit) / 360);
+        }
+
+
+        if(camData != null){
             AprilTagClusterDetection cluster = null;
             for (AprilTagDetection detection : camData) {
                 if ( detection instanceof AprilTagClusterDetection)
@@ -96,32 +127,16 @@ public class TurretSystem {
                 }
             }
 
-            if(cluster == null) {
-                if((System.nanoTime() - lastCamUpdateTime) / 1_000_000.0 > 500){
-                    pollenTurretDrive.setPosition(wrap(Math.toDegrees(aimPollen), TurretSystemConfig.axonRotLimit) / 360);
-                    nectarTurretDrive.setPosition(wrap(Math.toDegrees(aimNectar), TurretSystemConfig.axonRotLimit) / 360);
-                }
-            }
-            else{
-                lastCamUpdateTime = System.nanoTime();
-
-                double err = -cluster.ftcPose.bearing;
-                err = Math.max(-2d, Math.min(2d, err));
-
-                double errInfluence = Math.abs(pollenTurretDrive.getPosition() - pollenTurretRotDegrees);
-                double phi = pollenTurretRotDegrees - (err * errInfluence);
-
-                double tx = TurretSystemConfig.pollenTurretOffsetFromBot.x() + cluster.ftcPose.y * Math.cos(phi);
-                double ty = TurretSystemConfig.pollenTurretOffsetFromBot.y() + cluster.ftcPose.y * Math.sin(phi);
-
-                double nectarTurretAngle = Math.atan2(ty - TurretSystemConfig.nectarTurretOffsetFromBot.y(), tx - TurretSystemConfig.nectarTurretOffsetFromBot.x());
-
-                pollenTurretDrive.setPosition(wrap(Math.toDegrees(aimPollen) + (err * errInfluence), TurretSystemConfig.axonRotLimit) / 360);
-                nectarTurretDrive.setPosition(wrap(nectarTurretAngle, TurretSystemConfig.axonRotLimit) / 360);
+            if(cluster != null){
+                lastCamUpdateTime = System.currentTimeMillis();
+                ftcPoseY = cluster.ftcPose.y;
+                visionOffset += Math.max(-4d, Math.min(4d, TurretSystemConfig.cameraErrorInfluence * (-cluster.ftcPose.bearing)));
             }
         }
 
     }
+
+
 
 
 }

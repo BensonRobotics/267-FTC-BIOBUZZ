@@ -14,6 +14,7 @@ public class MotorTest extends LinearOpMode {
     public void runOpMode(){
         testMotor = hardwareMap.get(DcMotorEx.class, "test");
         waitForStart();
+
         while(opModeIsActive()){
             testMotor.setVelocity(2800);
 
