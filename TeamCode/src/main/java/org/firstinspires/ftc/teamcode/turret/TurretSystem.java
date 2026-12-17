@@ -2,8 +2,11 @@ package org.firstinspires.ftc.teamcode.turret;
 
 import static org.firstinspires.ftc.teamcode.util.Wrap.wrap;
 
+import android.graphics.Bitmap;
+
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.AnalogInput;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -11,6 +14,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.Configuration;
+import org.firstinspires.ftc.teamcode.util.FieldSide;
 import org.firstinspires.ftc.teamcode.util.TurretAimingMode;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
@@ -32,6 +36,10 @@ public class TurretSystem {
     private double visionOffset = 0;
     private double ftcPoseY = 0;
     private TurretAimingMode aimingMode;
+    private FieldSide currentScorableHiveSide;
+    private FieldSide currentOdoSide;
+    private Pose odoTargetPose;
+
 
 
     public void Initialize(HardwareMap hwMap, Telemetry tel, TurretAimingMode aim){
@@ -48,7 +56,33 @@ public class TurretSystem {
 
         nectarTurretFlywheel = hardwareMap.get(DcMotorEx.class, "nectar_turret_flywheel");
         pollenTurretFlywheel = hardwareMap.get(DcMotorEx.class, "pollen_turret_flywheel");
-        
+
+        pollenTurretFlywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        pollenTurretFlywheel.setPower(1);
+        nectarTurretFlywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        nectarTurretFlywheel.setPower(1);
+
+        if(Configuration.alliance == Alliance.Blue){
+            currentScorableHiveSide = FieldSide.Scoring;
+        }
+        else{
+            currentScorableHiveSide = FieldSide.Audience;
+        }
+
+        aimingMode = aim;
+    }
+
+    public void ToggleLaunch(Pose botPose, boolean launch){
+        if(currentScorableHiveSide != currentOdoSide){
+            nectarTurretFlywheel.setVelocity(0);
+            pollenTurretFlywheel.setVelocity(0);
+            return;
+        }
+
+        double pollenTX = Math.sqrt(Math.pow(odoTargetPose.x() - botPose.x(), 2) + Math.pow(odoTargetPose.y() - botPose.y(), 2));
+        double pollenTY = 1.4;
+
+        //double xIntersect = pollenTX / Math.cos()
     }
 
     public void AimTurrets(Pose botPose, List<AprilTagDetection> camData){
@@ -58,8 +92,8 @@ public class TurretSystem {
 
         double pollenTurretRotDegrees = (pollenTurretDrivePosition.getVoltage() - TurretSystemConfig.pollenTurretAxonZeroPositionVoltage) / span * 350;
 
-        Pose odoTargetPose;
         if(botPose.y() > 70){
+            currentOdoSide = FieldSide.Scoring;
             if(Configuration.alliance == Alliance.Blue){
                 odoTargetPose = TurretSystemConfig.blueScoringHivePose;
             }
@@ -68,6 +102,7 @@ public class TurretSystem {
             }
         }
         else{
+            currentOdoSide = FieldSide.Audience;
             if(Configuration.alliance == Alliance.Blue){
                 odoTargetPose = TurretSystemConfig.blueAudienceHivePose;
             }
@@ -82,7 +117,7 @@ public class TurretSystem {
         double aimPollen = Math.atan2(odoTargetPose.y() - pollenTurretPose.y(), odoTargetPose.x() - pollenTurretPose.x()) - botPose.heading();
         double aimNectar = Math.atan2(odoTargetPose.y() - nectarTurretPose.y(), odoTargetPose.x() - nectarTurretPose.x()) - botPose.heading();
 
-        if((System.currentTimeMillis() - lastCamUpdateTime) > TurretSystemConfig.camDataExpiryTime){
+        if((System.currentTimeMillis() - lastCamUpdateTime) > TurretSystemConfig.camDataExpiryTime || aimingMode == TurretAimingMode.PureOdo){
             pollenTurretDrive.setPosition(wrap(Math.toDegrees(aimPollen), TurretSystemConfig.axonRotLimit) / 360);
             nectarTurretDrive.setPosition(wrap(Math.toDegrees(aimNectar), TurretSystemConfig.axonRotLimit) / 360);
         }
@@ -108,6 +143,7 @@ public class TurretSystem {
                     if (clusterDet.metadata != null) {
                         boolean correctColor = false;
                         boolean rightSideUp = false;
+                        FieldSide clusterSide = FieldSide.Unknown;
 
                         if(clusterDet.metadata.name.startsWith("R") && Configuration.alliance == Alliance.Red){
                             correctColor = true;
@@ -118,9 +154,16 @@ public class TurretSystem {
                         if(Math.abs(clusterDet.ftcPose.roll) < 90){
                             rightSideUp = true;
                         }
+                        if(clusterDet.metadata.name.toLowerCase().contains("audience")){
+                            clusterSide = FieldSide.Audience;
+                        }
+                        else if(clusterDet.metadata.name.toLowerCase().contains("scoring")){
+                            clusterSide = FieldSide.Scoring;
+                        }
 
                         if(correctColor && rightSideUp){
                             cluster = clusterDet;
+                            currentScorableHiveSide = clusterSide;
                             break;
                         }
                     }

@@ -51,6 +51,11 @@ public class TurretSystemConfig {
      * The amount the error (bearing) from the camera affects the odometry calculated position
      */
     public static double cameraErrorInfluence = 0.3;
+    public static double wheelRadius = 0.072;
+    public static double maxAttackAngle = Math.PI/4;
+    public static double minAttackAngle = -(Math.PI/4);
+    public static double pConstant = 0.15;
+    public static double snapBack = 9.8;
 
     //============= Nectar turret variables =============
     /**
