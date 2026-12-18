@@ -32,7 +32,7 @@ public class MenuOption {
 
     public MenuOptionExport Export(){
         if(options != null){
-            return new MenuOptionExport(name, options[optionIdx]);
+            return new MenuOptionExport(name, options[optionIdx], optionIdx);
         }
         else{
             return new MenuOptionExport(name, selectedNumber);

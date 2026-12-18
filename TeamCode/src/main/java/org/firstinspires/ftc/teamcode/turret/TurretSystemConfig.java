@@ -56,23 +56,32 @@ public class TurretSystemConfig {
     public static double minAttackAngle = -(Math.PI/4);
     public static double pConstant = 0.15;
     public static double snapBack = 9.8;
+    public static double flywheelPPR;
+    public static double launchDrivePositionTolerance = 6;
 
     //============= Nectar turret variables =============
     /**
-     * Maximum nectar turret hood angle (furthest point from the cluster). Value ranges from 0-1
+     * Maximum nectar turret hood angle. Value ranges from 0-1
      */
     public static double nectarHoodMax;
     /**
-     * Minimum nectar turret hood angle (closest point to the cluster). Value ranges from 0-1
+     * Minimum nectar turret hood angle. Value ranges from 0-1
      */
     public static double nectarHoodMin;
-
     /**
-     * Minimum nectar launcher velocity (closest point to the cluster). Measured in Ticks Per Second
+     * The angle of the hood (in degrees) at the maximum hood spot
+     */
+    public static double nectarHoodMaxAngleDeg;
+    /**
+     * The angle of the hood (in degrees) at the minimum hood spot
+     */
+    public static double nectarHoodMinAngleDeg;
+    /**
+     * Minimum nectar launcher velocity. Measured in Ticks Per Second
      */
     public static double nectarLauncherMinSpeed;
     /**
-     * Maximum nectar launcher velocity (furthest point from the cluster). Measured in Ticks Per Second
+     * Maximum nectar launcher velocity. Measured in Ticks Per Second
      */
     public static double nectarLauncherMaxSpeed;
 
@@ -105,7 +114,6 @@ public class TurretSystemConfig {
      */
     public static double nectarTurretAxonOnePositionVoltage;
 
-
     //============= Pollen turret variables =============
     /**
      * Maximum pollen turret hood angle (furthest point from the cluster). Value ranges from 0-1
@@ -115,6 +123,14 @@ public class TurretSystemConfig {
      * Minimum pollen turret hood angle (closest point to the cluster). Value ranges from 0-1
      */
     public static double pollenHoodMin;
+    /**
+     * The angle of the hood (in degrees) at the maximum hood spot
+     */
+    public static double pollenHoodMaxAngleDeg;
+    /**
+     * The angle of the hood (in degrees) at the minimum hood spot
+     */
+    public static double pollenHoodMinAngleDeg;
 
     /**
      * Minimum pollen launcher velocity (closest point to the cluster). Measured in Ticks Per Second

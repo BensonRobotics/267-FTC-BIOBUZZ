@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.turret;
 
+import static com.pedropathing.utils.Utils.clamp;
+import static com.pedropathing.utils.Utils.lerp;
 import static org.firstinspires.ftc.teamcode.util.Wrap.wrap;
 
 import android.graphics.Bitmap;
@@ -15,7 +17,9 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.Configuration;
 import org.firstinspires.ftc.teamcode.util.FieldSide;
+import org.firstinspires.ftc.teamcode.util.Lerp;
 import org.firstinspires.ftc.teamcode.util.TurretAimingMode;
+import org.firstinspires.ftc.teamcode.util.TurretStatus;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
@@ -39,6 +43,8 @@ public class TurretSystem {
     private FieldSide currentScorableHiveSide;
     private FieldSide currentOdoSide;
     private Pose odoTargetPose;
+    private TurretStatus pollenTurretStatus;
+    private TurretStatus nectarTurretStatus;
 
 
 
@@ -70,7 +76,11 @@ public class TurretSystem {
         }
 
         aimingMode = aim;
+        pollenTurretStatus = TurretStatus.READY_TO_FIRE;
+        nectarTurretStatus = TurretStatus.READY_TO_FIRE;
     }
+
+
 
     public void ToggleLaunch(Pose botPose, boolean launch){
         if(currentScorableHiveSide != currentOdoSide){
@@ -78,19 +88,103 @@ public class TurretSystem {
             pollenTurretFlywheel.setVelocity(0);
             return;
         }
-
+        double pollenErr = Double.POSITIVE_INFINITY;
+        double pollenLaunchAngle = 0;
+        double pollenLastLaunchAngle = Double.POSITIVE_INFINITY;
         double pollenTX = Math.sqrt(Math.pow(odoTargetPose.x() - botPose.x(), 2) + Math.pow(odoTargetPose.y() - botPose.y(), 2));
         double pollenTY = 1.4;
+        double pollenLaunchVelocity = 0;
+        while(pollenErr > 0.05){
+            pollenLaunchVelocity = (pollenTX / Math.cos(pollenLaunchAngle)) * Math.sqrt(TurretSystemConfig.snapBack/ (2 * Math.tan(pollenLaunchAngle) * pollenTX - pollenTY));
 
-        //double xIntersect = pollenTX / Math.cos()
+            double xIntersect = pollenTX / (Math.cos(pollenLaunchAngle) * pollenLaunchVelocity);
+            double angleOfAttack = Math.atan(Math.tan(pollenLaunchAngle) - ((TurretSystemConfig.snapBack * xIntersect) / Math.cos(pollenLaunchAngle) * pollenLaunchVelocity));
+
+            double h = angleOfAttack < TurretSystemConfig.minAttackAngle ? pollenLaunchAngle - (TurretSystemConfig.minAttackAngle - angleOfAttack) * TurretSystemConfig.pConstant * pollenTX :pollenLaunchAngle + (angleOfAttack - TurretSystemConfig.maxAttackAngle) * TurretSystemConfig.pConstant * pollenTX;
+            if(Double.isFinite(angleOfAttack)){
+                pollenLaunchAngle = h;
+            }
+            else{
+                pollenLaunchAngle = (Math.PI / 2d) * ((double) 24 /25);
+            }
+            pollenErr = Math.abs(pollenLaunchAngle - pollenLastLaunchAngle);
+            pollenLastLaunchAngle = pollenLaunchAngle;
+        }
+        double pollenTargetRPM = (60 * pollenLaunchVelocity) / (Math.PI * TurretSystemConfig.wheelRadius);
+        double targetPollenVelocity = (TurretSystemConfig.flywheelPPR * pollenTargetRPM) / 60;
+        pollenLaunchAngle = Math.toDegrees(pollenLaunchAngle);
+        double pollenHoodAngleInverseLerp = (pollenLaunchAngle - TurretSystemConfig.pollenHoodMinAngleDeg) / TurretSystemConfig.pollenHoodMaxAngleDeg - TurretSystemConfig.pollenHoodMinAngleDeg;
+        double pollenHoodTarget = lerp(TurretSystemConfig.pollenHoodMin, TurretSystemConfig.pollenHoodMax, pollenHoodAngleInverseLerp);
+        pollenTurretHood.setPosition(pollenHoodTarget);
+
+
+        double nectarErr = Double.POSITIVE_INFINITY;
+        double nectarLaunchAngle = 0;
+        double nectarLastLaunchAngle = Double.POSITIVE_INFINITY;
+        double nectarTX = Math.sqrt(Math.pow(odoTargetPose.x() - botPose.x(), 2) + Math.pow(odoTargetPose.y() - botPose.y(), 2));
+        double nectarTY = 1.4;
+        double nectarLaunchVelocity = 0;
+        while(nectarErr > 0.05){
+            nectarLaunchVelocity = (nectarTX / Math.cos(nectarLaunchAngle)) * Math.sqrt(TurretSystemConfig.snapBack/ (2 * Math.tan(nectarLaunchAngle) * nectarTX - nectarTY));
+
+            double xIntersect = nectarTX / (Math.cos(nectarLaunchAngle) * nectarLaunchVelocity);
+            double angleOfAttack = Math.atan(Math.tan(nectarLaunchAngle) - ((TurretSystemConfig.snapBack * xIntersect) / Math.cos(nectarLaunchAngle) * nectarLaunchVelocity));
+
+            double h = angleOfAttack < TurretSystemConfig.minAttackAngle ? nectarLaunchAngle - (TurretSystemConfig.minAttackAngle - angleOfAttack) * TurretSystemConfig.pConstant * nectarTX :nectarLaunchAngle + (angleOfAttack - TurretSystemConfig.maxAttackAngle) * TurretSystemConfig.pConstant * nectarTX;
+            if(Double.isFinite(angleOfAttack)){
+                nectarLaunchAngle = h;
+            }
+            else{
+                nectarLaunchAngle = (Math.PI / 2d) * ((double) 24 /25);
+            }
+            nectarErr = Math.abs(nectarLaunchAngle - nectarLastLaunchAngle);
+            nectarLastLaunchAngle = nectarLaunchAngle;
+        }
+        double nectarTargetRPM = (60 * nectarLaunchVelocity) / (Math.PI * TurretSystemConfig.wheelRadius);
+        double targetNectarVelocity = (TurretSystemConfig.flywheelPPR * nectarTargetRPM) / 60;
+        nectarLaunchAngle = Math.toDegrees(nectarLaunchAngle);
+        double nectarHoodAngleInverseLerp = (nectarLaunchAngle - TurretSystemConfig.nectarHoodMinAngleDeg) / TurretSystemConfig.nectarHoodMaxAngleDeg - TurretSystemConfig.nectarHoodMinAngleDeg;
+        double nectarHoodTarget = lerp(TurretSystemConfig.nectarHoodMin, TurretSystemConfig.nectarHoodMax, nectarHoodAngleInverseLerp);
+        nectarTurretHood.setPosition(nectarHoodTarget);
+
+
+        if(launch){
+            if(pollenTurretStatus == TurretStatus.READY_TO_FIRE){
+                pollenTurretFlywheel.setVelocity(targetPollenVelocity);
+            }
+            if(nectarTurretStatus == TurretStatus.READY_TO_FIRE){
+                nectarTurretFlywheel.setVelocity(targetNectarVelocity);
+            }
+        }
+        else{
+            pollenTurretFlywheel.setVelocity(0);
+            nectarTurretFlywheel.setVelocity(0);
+        }
     }
 
     public void AimTurrets(Pose botPose, List<AprilTagDetection> camData){
 
-        double span = TurretSystemConfig.pollenTurretAxonOnePositionVoltage
+        double pollenSpan = TurretSystemConfig.pollenTurretAxonOnePositionVoltage
+                - TurretSystemConfig.pollenTurretAxonZeroPositionVoltage;
+        double nectarSpan = TurretSystemConfig.pollenTurretAxonOnePositionVoltage
                 - TurretSystemConfig.pollenTurretAxonZeroPositionVoltage;
 
-        double pollenTurretRotDegrees = (pollenTurretDrivePosition.getVoltage() - TurretSystemConfig.pollenTurretAxonZeroPositionVoltage) / span * 350;
+        double pollenTurretRotDegrees = (pollenTurretDrivePosition.getVoltage() - TurretSystemConfig.pollenTurretAxonZeroPositionVoltage) / pollenSpan * 350;
+        double nectarTurretRotDegrees = (nectarTurretDrivePosition.getVoltage() - TurretSystemConfig.nectarTurretAxonZeroPositionVoltage) / nectarSpan * 350;
+
+        if(Math.abs((pollenTurretRotDegrees / 350) - (pollenTurretDrive.getPosition())) < TurretSystemConfig.launchDrivePositionTolerance){
+            pollenTurretStatus = TurretStatus.READY_TO_FIRE;
+        }
+        else{
+            pollenTurretStatus = TurretStatus.MOVING_TO_POSITION;
+        }
+
+        if(Math.abs((nectarTurretRotDegrees / 350) - (nectarTurretDrive.getPosition())) < TurretSystemConfig.launchDrivePositionTolerance){
+            nectarTurretStatus = TurretStatus.READY_TO_FIRE;
+        }
+        else{
+            nectarTurretStatus = TurretStatus.MOVING_TO_POSITION;
+        }
 
         if(botPose.y() > 70){
             currentOdoSide = FieldSide.Scoring;
@@ -118,8 +212,8 @@ public class TurretSystem {
         double aimNectar = Math.atan2(odoTargetPose.y() - nectarTurretPose.y(), odoTargetPose.x() - nectarTurretPose.x()) - botPose.heading();
 
         if((System.currentTimeMillis() - lastCamUpdateTime) > TurretSystemConfig.camDataExpiryTime || aimingMode == TurretAimingMode.PureOdo){
-            pollenTurretDrive.setPosition(wrap(Math.toDegrees(aimPollen), TurretSystemConfig.axonRotLimit) / 360);
-            nectarTurretDrive.setPosition(wrap(Math.toDegrees(aimNectar), TurretSystemConfig.axonRotLimit) / 360);
+            pollenTurretDrive.setPosition(clamp(Math.toDegrees(aimPollen), 0, TurretSystemConfig.axonRotLimit) / 360);
+            nectarTurretDrive.setPosition(clamp(Math.toDegrees(aimNectar), 0, TurretSystemConfig.axonRotLimit) / 360);
         }
         else{
             double phi = Math.toRadians(pollenTurretRotDegrees + visionOffset);
@@ -129,8 +223,8 @@ public class TurretSystem {
 
             double nectarTurretAngle = Math.atan2(ty - TurretSystemConfig.nectarTurretOffsetFromBot.y(), tx - TurretSystemConfig.nectarTurretOffsetFromBot.x());
 
-            pollenTurretDrive.setPosition(wrap(Math.toDegrees(aimPollen) + visionOffset, TurretSystemConfig.axonRotLimit) / 360);
-            nectarTurretDrive.setPosition(wrap(Math.toDegrees(nectarTurretAngle), TurretSystemConfig.axonRotLimit) / 360);
+            pollenTurretDrive.setPosition(clamp(Math.toDegrees(aimPollen) + visionOffset, 0, TurretSystemConfig.axonRotLimit) / 360);
+            nectarTurretDrive.setPosition(clamp(Math.toDegrees(nectarTurretAngle), 0, TurretSystemConfig.axonRotLimit) / 360);
         }
 
 

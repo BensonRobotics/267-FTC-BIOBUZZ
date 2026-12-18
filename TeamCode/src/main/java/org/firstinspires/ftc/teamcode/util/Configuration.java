@@ -12,4 +12,8 @@ public class Configuration {
     //TODO: Tune
     public static final int maxTurretTickCount = 20;
     public static final int minTurretTickCount = -20;
+
+    public static TurretAimingMode aimingMode;
+    public static boolean autoRan = false;
+    public static DebugAmount debugAmount;
 }

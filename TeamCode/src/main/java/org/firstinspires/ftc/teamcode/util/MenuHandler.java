@@ -8,7 +8,7 @@ import java.util.List;
 public class MenuHandler {
     private final Telemetry telemetry;
     private int currentMenuIdx = 0;
-    private boolean unlocked = true;
+    public boolean unlocked = true;
     private final MenuOption[] options;
 
     public MenuHandler(Telemetry tel, MenuOption[] optionsIn){
