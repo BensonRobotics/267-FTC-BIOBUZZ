@@ -53,10 +53,10 @@ public class VisionPortalTest extends LinearOpMode {
             exposure.setMode(ExposureControl.Mode.Manual);
             sleep(50);
         }
-        exposure.setExposure(6, TimeUnit.MILLISECONDS); // try 2–15 ms
+        exposure.setExposure(3, TimeUnit.MILLISECONDS); // try 2–15 ms
         sleep(20);
         GainControl gain = vPortal.getCameraControl(GainControl.class);
-        gain.setGain(50); // try 0–150
+        gain.setGain(10); // try 0–150
         sleep(20);
         waitForStart();
 

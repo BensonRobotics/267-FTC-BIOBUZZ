@@ -80,7 +80,45 @@ public class TurretSystem {
         nectarTurretStatus = TurretStatus.READY_TO_FIRE;
     }
 
+    public boolean AutoToggle(List<AprilTagDetection> camData) {
+        if (camData != null) {
+            AprilTagClusterDetection cluster = null;
+            for (AprilTagDetection detection : camData) {
+                if (detection instanceof AprilTagClusterDetection) {
+                    AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
+                    if (clusterDet.metadata != null) {
+                        boolean correctColor = false;
+                        boolean rightSideUp = false;
+                        FieldSide clusterSide = FieldSide.Unknown;
 
+                        if (clusterDet.metadata.name.startsWith("R") && Configuration.alliance == Alliance.Red) {
+                            correctColor = true;
+                        } else if (clusterDet.metadata.name.startsWith("B") && Configuration.alliance == Alliance.Blue) {
+                            correctColor = true;
+                        }
+                        if (Math.abs(clusterDet.ftcPose.roll) < 90) {
+                            rightSideUp = true;
+                        }
+                        if (clusterDet.metadata.name.toLowerCase().contains("audience")) {
+                            clusterSide = FieldSide.Audience;
+                        } else if (clusterDet.metadata.name.toLowerCase().contains("scoring")) {
+                            clusterSide = FieldSide.Scoring;
+                        }
+
+                        if (correctColor && rightSideUp) {
+                            cluster = clusterDet;
+                            currentScorableHiveSide = clusterSide;
+                            break;
+                        }
+                    }
+                }
+            }
+            if(cluster != null){
+                return Math.abs(cluster.ftcPose.yaw) < 50;
+            }
+        }
+        return false;
+    }
 
     public void ToggleLaunch(Pose botPose, boolean launch){
         if(currentScorableHiveSide != currentOdoSide){

@@ -14,7 +14,8 @@ public class ConfigMenu {
                 new MenuOption("Starting position", new String[]{"Left Of Park", "Right Of Park"}),
                 new MenuOption("Auto Mode", new String[]{"Just Shoot", "Shoot Then Park", "Disabled"}),
                 new MenuOption("Camera targeting mode", new String[]{"Pure Odo", "Camera Nudge"}),
-                new MenuOption("Debug", new String[]{"Essential", "Extended", "All"})
+                new MenuOption("Debug", new String[]{"Essential", "Extended", "All"}),
+                new MenuOption("Auto Goal", new String[]{"Audience", "Scoring"})
         });
     }
 

@@ -8,10 +8,7 @@ public class Configuration {
     public static Pose endingPos = null;
     public static double turretWireWrapAmount;
     public static AutoMode autoMode = AutoMode.JustShoot;
-
-    //TODO: Tune
-    public static final int maxTurretTickCount = 20;
-    public static final int minTurretTickCount = -20;
+    public static FieldSide autoGoal;
 
     public static TurretAimingMode aimingMode;
     public static boolean autoRan = false;
