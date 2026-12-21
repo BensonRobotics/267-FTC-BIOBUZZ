@@ -41,7 +41,6 @@ public class TeleOp extends LinearOpMode {
     Localizer localizer;
     double headingOffset;
     TurretSystem turretSystem;
-    double lastCamUpdate = 0;
 
     @Override
     public void runOpMode() {
@@ -56,6 +55,8 @@ public class TeleOp extends LinearOpMode {
                 boolean finishedUpdate = configurator.Update(gamepad1);
                 if (finishedUpdate) {
                     configurationCompleted = true;
+                    telemetry.log().add("Config completed.");
+                    telemetry.update();
                     break;
                 }
                 telemetry.update();
@@ -132,6 +133,7 @@ public class TeleOp extends LinearOpMode {
         sleep(20);
         GainControl gain = vPortal.getCameraControl(GainControl.class);
         telemetry.log().add("Setting camera gain to " + BotConstants.cameraGain + "...");
+        telemetry.update();
         gain.setGain(BotConstants.cameraGain);
         sleep(20);
 
@@ -152,7 +154,6 @@ public class TeleOp extends LinearOpMode {
 
         turretSystem = new TurretSystem();
         turretSystem.Initialize(hardwareMap, telemetry, Configuration.aimingMode, Ball.Pollen, localizer.pose());
-        lastCamUpdate = System.currentTimeMillis();
         while (opModeIsActive()) {
             if(Configuration.debugAmount == DebugAmount.All){
                 double cmdDeg = turretSystem.pollenTurretDrive.getPosition() * 350;
@@ -170,8 +171,9 @@ public class TeleOp extends LinearOpMode {
             if (vPortal.getFps() == 0) {
                 telemetry.addLine("WARN: Cam FPS is 0. No new frames. Expect launcher calc issues.");
             }
-
-
+            if(localizer.pose().x() > 144 || localizer.pose().y() > 144 || localizer.pose().x() < 0 || localizer.pose().y() < 0){
+                telemetry.addLine("WARN: localizer reporting outside field bounds. Recalibration required for turret function.");
+            }
             localizer.update();
 
             if (Configuration.debugAmount.ordinal() >= DebugAmount.Extended.ordinal()) {
@@ -186,15 +188,23 @@ public class TeleOp extends LinearOpMode {
             double x = -gamepad1.left_stick_x;
             double rx = -gamepad1.right_stick_x;
 
-            if (gamepad1.backWasPressed()) headingOffset = localizer.pose().heading();
+            if (gamepad1.backWasPressed()){
+                headingOffset = localizer.pose().heading();
+                telemetry.log().add("Drive heading offset reset.");
+            }
 
             if(gamepad1.startWasPressed()){
+                telemetry.log().add("Localizer reset requested.");
                 if(localizer.pose().distance(PathPoints.blueStartLeftOfPark) < 10 && Math.toDegrees(Math.abs(localizer.pose().heading() - PathPoints.blueStartLeftOfPark.heading())) < 5){
                     localizer.setPose(PathPoints.blueStartLeftOfPark);
+                    telemetry.log().add("Localizer reset to blue left park position.");
                 }
-
-                if(localizer.pose().distance(PathPoints.redStartLeftOfPark) < 10 && Math.toDegrees(Math.abs(localizer.pose().heading() - PathPoints.redStartLeftOfPark.heading())) < 5){
+                else if(localizer.pose().distance(PathPoints.redStartLeftOfPark) < 10 && Math.toDegrees(Math.abs(localizer.pose().heading() - PathPoints.redStartLeftOfPark.heading())) < 5){
                     localizer.setPose(PathPoints.redStartLeftOfPark);
+                    telemetry.log().add("Localizer reset to red left park position.");
+                }
+                else{
+                    telemetry.log().add("Localizer unable to be reset. Position/rotation is not close enough to a reset point");
                 }
             }
 
@@ -206,6 +216,13 @@ public class TeleOp extends LinearOpMode {
             rearLeftMotor.setPower(-(rotY - rotX + rx) / denom);
             frontRightMotor.setPower(-(rotY - rotX - rx) / denom);
             rearRightMotor.setPower(-(rotY + rotX - rx) / denom);
+
+            if(Configuration.debugAmount == DebugAmount.All){
+                telemetry.addData("Front left motor power: ", frontLeftMotor.getPower());
+                telemetry.addData("Front right motor power: ", frontRightMotor.getPower());
+                telemetry.addData("Rear left motor power: ", rearLeftMotor.getPower());
+                telemetry.addData("Rear right motor power: ", rearRightMotor.getPower());
+            }
 
             if (gamepad1.left_bumper) {
                 feedMotor.setPower(feedSpeed);

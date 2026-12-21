@@ -65,6 +65,8 @@ public class Auto extends LinearOpMode {
             boolean finishedUpdate = configurator.Update(gamepad1);
             if (finishedUpdate) {
                 configurationCompleted = true;
+                telemetry.log().add("Config completed.");
+                telemetry.update();
                 break;
             }
             telemetry.update();
@@ -76,6 +78,9 @@ public class Auto extends LinearOpMode {
             return;
         }
 
+
+        telemetry.log().add("Init camera tag processer...");
+        telemetry.update();
         AprilTagProcessor tagProcessor = new AprilTagProcessor.Builder()
                 .setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
                 .setDrawTagID(true)
@@ -83,7 +88,8 @@ public class Auto extends LinearOpMode {
                 .setLensIntrinsics(557.4335551803805, 555.0023521956682, 320.38429951682235, 254.05760844300556)
                 .build();
 
-
+        telemetry.log().add("Init camera vision portal...");
+        telemetry.update();
         VisionPortal vPortal;
         vPortal = new VisionPortal.Builder()
                 .setCamera(hardwareMap.get(WebcamName.class, "Webcam 1"))
@@ -103,9 +109,13 @@ public class Auto extends LinearOpMode {
             exposure.setMode(ExposureControl.Mode.Manual);
             sleep(50);
         }
+        telemetry.log().add("Setting camera exposure to " + BotConstants.cameraExposureMs + " ms...");
+        telemetry.update();
         exposure.setExposure(BotConstants.cameraExposureMs, TimeUnit.MILLISECONDS);
         sleep(20);
         GainControl gain = vPortal.getCameraControl(GainControl.class);
+        telemetry.log().add("Setting camera gain to " + BotConstants.cameraGain + "...");
+        telemetry.update();
         gain.setGain(BotConstants.cameraGain);
         sleep(20);
 
@@ -116,6 +126,7 @@ public class Auto extends LinearOpMode {
 
         List<Path> paths = new ArrayList<>();
 
+        telemetry.log().add("Building path...");
         if (Configuration.alliance == Alliance.Blue) {
             if (Configuration.startingPos == StartingPos.LeftOfPark) {
                 localizer.setPose(PathPoints.blueStartLeftOfPark);
@@ -219,7 +230,8 @@ public class Auto extends LinearOpMode {
             List<AprilTagDetection> detections = tagProcessor.getFreshDetections();
             turretSystem.AimTurrets(follower.pose(), detections);
 
-            if(follower.completion() >= 0.98){
+            if(follower.completion() >= 0.98 && state != AutoState.DONE){
+                telemetry.log().add("Path completed.");
                 if(Configuration.autoMode == AutoMode.Park && state == AutoState.MOVING_TO_SHOOT){
                     state = AutoState.MOVING_TO_PARK;
                     schedule(follow(follower, paths.get(1)));
@@ -256,7 +268,7 @@ public class Auto extends LinearOpMode {
                     feedManager.Stop();
                 }
             }
-            telemetry.addData("State", state);
+            telemetry.addData("State: ", state);
             feedManager.Update();
             telemetry.update();
         }

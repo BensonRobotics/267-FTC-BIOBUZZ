@@ -51,11 +51,15 @@ public class TurretSystem {
 
 
     public void Initialize(HardwareMap hwMap, Telemetry tel, TurretAimingMode aim, Ball type, Pose robotOdo) {
+
         hardwareMap = hwMap;
         telemetry = tel;
 
+        telemetry.log().add("Turret system init");
+
         ballType = type;
 
+        telemetry.log().add("Pollen turret init");
         pollenTurretHood = hardwareMap.get(Servo.class, BotConstants.pollenHood);
         pollenTurretDrive = hardwareMap.get(Servo.class, BotConstants.pollenDrive);
         pollenTurretDrivePosition = hardwareMap.get(AnalogInput.class, BotConstants.pollenDriveFB);
@@ -66,6 +70,7 @@ public class TurretSystem {
         pollenTurretStatus = TurretStatus.READY_TO_FIRE;
 
         if (type != Ball.Pollen) {
+            telemetry.log().add("Nectar turret init");
             nectarTurretDrive = hardwareMap.get(Servo.class, BotConstants.nectarDrive);
             nectarTurretHood = hardwareMap.get(Servo.class, BotConstants.nectarHood);
             nectarTurretDrivePosition = hardwareMap.get(AnalogInput.class, BotConstants.nectarDriveFB);
@@ -75,6 +80,7 @@ public class TurretSystem {
             nectarTurretFlywheel.setVelocity(0);
             nectarTurretStatus = TurretStatus.READY_TO_FIRE;
         } else {
+            telemetry.log().add("Pollen only mode active. Skipping nectar turret init");
             nectarTurretStatus = TurretStatus.OFF;
         }
 
