@@ -12,15 +12,15 @@ public class ConfigMenu {
         menuHandler = new MenuHandler(telemetry, new MenuOption[]{
                 new MenuOption("Alliance", new String[]{"Blue", "Red"}),
                 new MenuOption("Starting position", new String[]{"Left Of Park", "Right Of Park"}),
-                new MenuOption("Auto Mode", new String[]{"Just Shoot", "Shoot Then Park", "Disabled"}),
+                new MenuOption("Auto Mode", new String[]{"Just Shoot", "Shoot Then Park", "Park", "Disabled"}),
                 new MenuOption("Camera targeting mode", new String[]{"Pure Odo", "Camera Nudge"}),
                 new MenuOption("Debug", new String[]{"Essential", "Extended", "All"}),
                 new MenuOption("Auto Goal", new String[]{"Audience", "Scoring"})
-        });
+       });
     }
 
     public boolean Update(Gamepad gamepad1) {
-        if(!menuHandler.unlocked) return true;
+        if (!menuHandler.unlocked) return true;
         if (gamepad1.dpadDownWasPressed()) {
             menuHandler.ChangeSelection(1);
         } else if (gamepad1.dpadUpWasPressed()) {
@@ -33,8 +33,8 @@ public class ConfigMenu {
 
         //Finish menu and export
         if (gamepad1.startWasPressed()) {
-            menuExports = menuHandler.ExportSelections();
             menuHandler.LockOptions();
+            menuExports = menuHandler.ExportSelections();
             return true;
         }
         menuHandler.Redraw();

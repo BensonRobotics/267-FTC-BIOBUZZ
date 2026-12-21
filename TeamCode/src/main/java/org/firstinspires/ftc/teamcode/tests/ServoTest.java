@@ -26,6 +26,7 @@ public class ServoTest extends LinearOpMode {
         servo.setPosition(0.0);
         servo.setDirection(Servo.Direction.FORWARD);
 
+
         minVolt = new ArrayList<>();
         maxVolt = new ArrayList<>();
         while(opModeIsActive()){
@@ -35,10 +36,6 @@ public class ServoTest extends LinearOpMode {
             }
             else{
                 telemetry.addLine("Testing complete!");
-
-                //Throw out first test (it's normally trash)
-                minVolt.remove(minVolt.size() - 1);
-                maxVolt.remove(maxVolt.size() - 1);
 
                 //Average both the lists
                 double minAvg = 0;
@@ -57,9 +54,6 @@ public class ServoTest extends LinearOpMode {
                 telemetry.addLine("Servo min voltage average: "+ (minAvg / minVolt.size()) + "v");
                 telemetry.addLine("Servo max voltage average: "+ (maxAvg / minVolt.size()) + "v");
 
-                telemetry.addLine();
-                telemetry.addLine("Servo min voltage median: " + minVolt.get(minVolt.size() / 2) + "v");
-                telemetry.addLine("Servo max voltage median: " + maxVolt.get(maxVolt.size() / 2) + "v");
 
                 //Log each individual test
                 for(int i = 0; i < minVolt.size(); i++){
@@ -76,10 +70,10 @@ public class ServoTest extends LinearOpMode {
                 servo.setPosition(1.0);
             }
             //Test max value
-            else if(System.currentTimeMillis() > programStart + 3000 && servo.getPosition() == 1.0 & !testingFinished){
+            else if(System.currentTimeMillis() > programStart + 2500 && servo.getPosition() == 1.0 & !testingFinished){
                 maxVolt.add(feedback.getVoltage());
                 //Finish testing after 6 tests
-                if(minVolt.size() > 6){
+                if(minVolt.size() > 4){
                     testingFinished = true;
                 }
                 else{

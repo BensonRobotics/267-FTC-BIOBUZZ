@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.util;
+package org.firstinspires.ftc.teamcode.deprecated;
 
 
 import static com.pedropathing.utils.Utils.lerp;
@@ -15,10 +15,14 @@ import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.controller.PIDController;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.teamcode.util.MenuHandler;
+import org.firstinspires.ftc.teamcode.util.MenuOption;
+import org.firstinspires.ftc.teamcode.util.MenuOptionExport;
 
 import java.util.List;
 
-@com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "Turret Tuner", group = "Tune")
+@Deprecated
+//@com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "Turret Tuner", group = "Tune")
 public class TurretTuner extends LinearOpMode {
     DcMotor intake;
     DcMotor feedMotor;

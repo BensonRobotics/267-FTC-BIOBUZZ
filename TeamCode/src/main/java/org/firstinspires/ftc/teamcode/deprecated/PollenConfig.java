@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.turret;
+package org.firstinspires.ftc.teamcode.deprecated;
 
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -9,6 +9,7 @@ import com.seattlesolvers.solverslib.controller.PIDController;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
+@Deprecated
 public class PollenConfig {
     static final String flywheel = "pollen_launcher";
     static final String driveServo = "pollen_turret_drive";

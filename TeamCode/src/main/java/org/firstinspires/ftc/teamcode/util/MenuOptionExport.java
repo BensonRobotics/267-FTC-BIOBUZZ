@@ -6,13 +6,13 @@ public class MenuOptionExport {
     public int selectionIdx;
     public double exportedNumber;
 
-    MenuOptionExport(String iname, String iselection, int iIdx){
+    MenuOptionExport(String iname, String iselection, int iIdx) {
         name = iname;
         selection = iselection;
         selectionIdx = iIdx;
     }
 
-    MenuOptionExport(String iname, double inumber){
+    MenuOptionExport(String iname, double inumber) {
         name = iname;
         exportedNumber = inumber;
     }

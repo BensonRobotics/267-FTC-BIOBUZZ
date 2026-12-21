@@ -1,11 +1,9 @@
-package org.firstinspires.ftc.teamcode.turret;
+package org.firstinspires.ftc.teamcode.deprecated;
 
 import static com.pedropathing.utils.Utils.lerp;
-import static com.qualcomm.robotcore.util.Range.clip;
 
 import android.util.Size;
 
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -16,8 +14,6 @@ import com.seattlesolvers.solverslib.controller.PIDController;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.Configuration;
 import org.firstinspires.ftc.vision.VisionPortal;
@@ -27,6 +23,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
 
+@Deprecated
 public class Turret {
     double hoodMax;
     double hoodMin;
@@ -57,7 +54,7 @@ public class Turret {
 
     public Turret(DcMotorEx flywheelInput, DcMotor feedMotorInput, Servo turretInput, AnalogInput turretFourthWireInput, Servo hoodInput, PIDController pid, Telemetry telemetryInput,
                   double hoodMaxInput, double hoodMinInput, double maxDistanceInput, double launcherMinSpeedInput,
-                  double launcherMaxSpeedInput, double maxTurretRotInput, double minTurretRotInput, HardwareMap hwmap){
+                  double launcherMaxSpeedInput, double maxTurretRotInput, double minTurretRotInput, HardwareMap hwmap) {
         flywheel = flywheelInput;
         feedMotor = feedMotorInput;
         turret = turretInput;
@@ -75,7 +72,7 @@ public class Turret {
         hardwareMap = hwmap;
     }
 
-    public void Initialize(){
+    public void Initialize() {
 
         processor = new AprilTagProcessor.Builder()
                 .setDrawTagID(true)
@@ -96,35 +93,28 @@ public class Turret {
                 .build();
     }
 
-    public void FindTag(boolean launcherOn, double heading){
-        if(visionPortal != null){
+    public void FindTag(boolean launcherOn, double heading) {
+        if (visionPortal != null) {
             Initialize();
         }
         List<AprilTagDetection> tags = processor.getDetections();
 
         AprilTagClusterDetection targetedDetection = null;
         for (AprilTagDetection detection : tags) {
-            if ( detection instanceof AprilTagClusterDetection)
-            {
+            if (detection instanceof AprilTagClusterDetection) {
                 AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
                 if (clusterDet.metadata != null) {
                     boolean correctColor = false;
                     boolean rightSideUp = false;
 
-                    if(clusterDet.metadata.name.startsWith("R") && Configuration.alliance == Alliance.Red){
+                    if (clusterDet.metadata.name.startsWith("R") && Configuration.alliance == Alliance.Red) {
+                        correctColor = true;
+                    } else if (clusterDet.metadata.name.startsWith("B") && Configuration.alliance == Alliance.Blue) {
                         correctColor = true;
                     }
-                    else if(clusterDet.metadata.name.startsWith("B") && Configuration.alliance == Alliance.Blue){
-                        correctColor = true;
-                    }
-                    if(Math.abs(clusterDet.ftcPose.roll) < 90){
-                        rightSideUp = true;
-                    }
-                    else{
-                        rightSideUp = false;
-                    }
+                    rightSideUp = Math.abs(clusterDet.ftcPose.roll) < 90;
 
-                    if(correctColor && rightSideUp){
+                    if (correctColor && rightSideUp) {
                         targetedDetection = clusterDet;
                         break;
                     }
@@ -139,7 +129,7 @@ public class Turret {
                 double rel = AngleUnit.normalizeDegrees(bearing - Math.toDegrees(heading));
                 turret.setPosition((int) Math.round(clip(rel, minTurretRot, maxTurretRot)));
              */
-                PID.reset();
+            PID.reset();
         } else {
             telemetry.addData("Targeting cluster: ", targetedDetection.metadata.name);
             hood.setPosition(lerp(hoodMax, hoodMin, targetedDetection.ftcPose.z / maxDistance));

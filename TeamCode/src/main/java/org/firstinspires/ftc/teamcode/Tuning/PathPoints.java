@@ -1,15 +1,15 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.Tuning;
 
 import com.pedropathing.math.Pose;
 
 public class PathPoints {
-    public static Pose blueStartLeftOfPark = new Pose(132.299, 8.2177, Math.PI);
+    public static Pose blueStartLeftOfPark = new Pose(133.299, 8.2177, Math.PI);
     public static Pose blueStartRightOfPark = new Pose(132.6459, 55.5842, Math.PI);
 
-    public static Pose blueScoringGoal = new Pose(83.9168, 127.2489, Math.PI * ((double) 3 /4));
-    public static Pose blueAudienceGoal = new Pose(83.0833, 21.0835, Math.PI/2);
+    public static Pose blueScoringGoal = new Pose(83.9168, 127.2489, Math.PI * ((double) 3 / 4));
+    public static Pose blueAudienceGoal = new Pose(83.0833, 21.0835, Math.PI / 2);
 
-    public static Pose bluePark = new Pose(131.8005, 30.2262, Math.PI);
+    public static Pose bluePark = new Pose(135.8005, 30.2262, Math.PI);
 
     public static Pose blueScoringGoalControlPoint = new Pose(121.7118, 116.0245, 0);
     public static Pose blueAudienceGoalControlPoint = new Pose(130.4597, 16.2707, 0);
@@ -18,7 +18,7 @@ public class PathPoints {
     public static Pose redStartLeftOfPark = new Pose(8.3371, 133.1805, 0);
 
     public static Pose redAudienceGoal = new Pose(58.888, 18.3218, Math.PI / 2);
-    public static Pose redScoringGoal = new Pose(58.8065, 117.5568, Math.PI * ((double) 3 /4));
+    public static Pose redScoringGoal = new Pose(58.8065, 117.5568, Math.PI * ((double) 3 / 4));
 
     public static Pose redPark = new Pose(8.6491, 95.3911, 0);
 

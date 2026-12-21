@@ -12,7 +12,6 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.GainCon
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
@@ -23,7 +22,7 @@ import java.util.concurrent.TimeUnit;
 public class VisionPortalTest extends LinearOpMode {
     @SuppressLint("DefaultLocale")
     @Override
-    public void runOpMode(){
+    public void runOpMode() {
         //Set up processor for detecting april tags, calibration values are found online.
         AprilTagProcessor tagProcessor = new AprilTagProcessor.Builder()
                 .setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
@@ -60,7 +59,7 @@ public class VisionPortalTest extends LinearOpMode {
         sleep(20);
         waitForStart();
 
-        while(opModeIsActive()){
+        while (opModeIsActive()) {
             telemetry.addLine("Camera state: " + vPortal.getCameraState().toString());
             telemetry.addLine("Camera FPS: " + vPortal.getFps());
             telemetry.addLine("Looking for red tags");
@@ -68,8 +67,7 @@ public class VisionPortalTest extends LinearOpMode {
             //Get april tags
             List<AprilTagDetection> currentDetections = tagProcessor.getDetections();
             for (AprilTagDetection detection : currentDetections) {
-                if ( detection instanceof AprilTagClusterDetection)
-                {
+                if (detection instanceof AprilTagClusterDetection) {
                     AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
                     if (clusterDet.metadata != null) {
                         telemetry.addLine();
@@ -80,30 +78,27 @@ public class VisionPortalTest extends LinearOpMode {
                         boolean correctColor = false;
                         boolean rightSideUp = false;
 
-                        if(clusterDet.metadata.name.startsWith("R")){
+                        if (clusterDet.metadata.name.startsWith("R")) {
                             //Detected tag cluster is red
                             telemetry.addLine("Cluster Color: Red");
                             correctColor = true;
-                        }
-                        else if(clusterDet.metadata.name.startsWith("B")){
+                        } else if (clusterDet.metadata.name.startsWith("B")) {
                             //Detected tag cluster is blue
                             telemetry.addLine("Cluster Color: Blue");
                         }
-                        if(Math.abs(clusterDet.ftcPose.roll) < 90){
+                        if (Math.abs(clusterDet.ftcPose.roll) < 90) {
                             //Detected cluster is right side up and most likely scorable
                             telemetry.addLine("Cluster Rotation: Right side up");
                             rightSideUp = true;
-                        }
-                        else{
+                        } else {
                             //Detected cluster is upside down and is probably on the non scorable side of the hive
                             telemetry.addLine("Cluster Rotation: Upside down");
                             rightSideUp = false;
                         }
 
-                        if(correctColor && rightSideUp){
+                        if (correctColor && rightSideUp) {
                             telemetry.addLine("Cluster is probably the correct cluster to target");
-                        }
-                        else{
+                        } else {
                             telemetry.addLine("Cluster is probably not the correct cluster to target");
                         }
 
