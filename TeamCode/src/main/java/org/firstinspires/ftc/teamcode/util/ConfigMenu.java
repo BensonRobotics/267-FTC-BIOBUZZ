@@ -4,6 +4,8 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
+import java.util.Objects;
+
 public class ConfigMenu {
     MenuHandler menuHandler;
     MenuOptionExport[] menuExports;
@@ -35,6 +37,7 @@ public class ConfigMenu {
         if (gamepad1.startWasPressed()) {
             menuHandler.LockOptions();
             menuExports = menuHandler.ExportSelections();
+            ApplyConfig();
             return true;
         }
         menuHandler.Redraw();
@@ -44,4 +47,45 @@ public class ConfigMenu {
     public MenuOptionExport[] GetExport() {
         return menuExports;
     }
+
+    public void ApplyConfig(){
+        Configuration.alliance = Alliance.valueOf(menuExports[0].selection);
+        if (Objects.equals(menuExports[1].selection, "Left Of Park")) {
+            Configuration.startingPos = StartingPos.LeftOfPark;
+        } else {
+            Configuration.startingPos = StartingPos.RightOfPark;
+        }
+
+        if (Objects.equals(menuExports[2].selection, "Just Shoot")) {
+            Configuration.autoMode = AutoMode.JustShoot;
+        } else if (Objects.equals(menuExports[2].selection, "Shoot Then Park")) {
+            Configuration.autoMode = AutoMode.ShootThenPark;
+        } else if (Objects.equals(menuExports[2].selection, "Park")) {
+            Configuration.autoMode = AutoMode.Park;
+        } else {
+            Configuration.autoMode = AutoMode.Disabled;
+        }
+
+        if (Objects.equals(menuExports[3].selection, "Pure Odo")) {
+            Configuration.aimingMode = TurretAimingMode.PureOdo;
+        } else {
+            Configuration.aimingMode = TurretAimingMode.CamNudge;
+        }
+
+        if (Objects.equals(menuExports[4].selection, "Essential")) {
+            Configuration.debugAmount = DebugAmount.Essential;
+        } else if (Objects.equals(menuExports[4].selection, "Extended")) {
+            Configuration.debugAmount = DebugAmount.Extended;
+        }
+        else {
+            Configuration.debugAmount = DebugAmount.All;
+        }
+
+        if (Objects.equals(menuExports[5].selection, "Audience")) {
+            Configuration.autoGoal = FieldSide.Audience;
+        } else {
+            Configuration.autoGoal = FieldSide.Scoring;
+        }
+    }
 }
+

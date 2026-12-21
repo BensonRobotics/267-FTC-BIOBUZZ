@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Tuning;
+package org.firstinspires.ftc.teamcode.tuning;
 
 import com.pedropathing.math.Pose;
 

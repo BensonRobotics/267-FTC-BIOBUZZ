@@ -16,16 +16,17 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.tuning.BotConstants;
 
 public class Constants {
     public static Follower create(HardwareMap h, Localizer localizer) {
         return new Follower(localizer, new Mecanum(h, drivetrainConfig), new Foresight(foresightConfig));
     }
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
-        c.frontLeftName.set("fl_motor");
-        c.frontRightName.set("fr_motor");
-        c.backLeftName.set("rl_motor");
-        c.backRightName.set("rr_motor");
+        c.frontLeftName.set(BotConstants.frontLeftDrive);
+        c.frontRightName.set(BotConstants.frontRightDrive);
+        c.backLeftName.set(BotConstants.rearLeftDrive);
+        c.backRightName.set(BotConstants.rearRightDrive);
         c.frontLeftDirection.set(DcMotorSimple.Direction.FORWARD);
         c.frontRightDirection.set(DcMotorSimple.Direction.REVERSE);
         c.backLeftDirection.set(DcMotorSimple.Direction.FORWARD);

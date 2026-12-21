@@ -19,7 +19,8 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.GainControl;
-import org.firstinspires.ftc.teamcode.Tuning.PathPoints;
+import org.firstinspires.ftc.teamcode.tuning.BotConstants;
+import org.firstinspires.ftc.teamcode.tuning.PathPoints;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.turret.FeedManager;
 import org.firstinspires.ftc.teamcode.turret.TurretSystem;
@@ -31,16 +32,13 @@ import org.firstinspires.ftc.teamcode.util.ConfigMenu;
 import org.firstinspires.ftc.teamcode.util.Configuration;
 import org.firstinspires.ftc.teamcode.util.DebugAmount;
 import org.firstinspires.ftc.teamcode.util.FieldSide;
-import org.firstinspires.ftc.teamcode.util.MenuOptionExport;
 import org.firstinspires.ftc.teamcode.util.StartingPos;
-import org.firstinspires.ftc.teamcode.util.TurretAimingMode;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 @Autonomous(name = "Auto", preselectTeleOp = "TeleOp", group = "Comp")
@@ -61,6 +59,22 @@ public class Auto extends LinearOpMode {
         }
         ConfigMenu configurator = new ConfigMenu(telemetry);
         boolean configurationCompleted = false;
+
+        //Handle menu
+        while (opModeInInit()) {
+            boolean finishedUpdate = configurator.Update(gamepad1);
+            if (finishedUpdate) {
+                configurationCompleted = true;
+                break;
+            }
+            telemetry.update();
+        }
+        if (!configurationCompleted) {
+            telemetry.addLine("ERR: Configuration not completed. Please rerun the opmode and configure correctly.");
+            telemetry.update();
+            requestOpModeStop();
+            return;
+        }
 
         AprilTagProcessor tagProcessor = new AprilTagProcessor.Builder()
                 .setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
@@ -89,66 +103,13 @@ public class Auto extends LinearOpMode {
             exposure.setMode(ExposureControl.Mode.Manual);
             sleep(50);
         }
-        exposure.setExposure(6, TimeUnit.MILLISECONDS);
+        exposure.setExposure(BotConstants.cameraExposureMs, TimeUnit.MILLISECONDS);
         sleep(20);
         GainControl gain = vPortal.getCameraControl(GainControl.class);
-        gain.setGain(50);
+        gain.setGain(BotConstants.cameraGain);
         sleep(20);
-        //Handle menu
-        while (opModeInInit()) {
-            boolean finishedUpdate = configurator.Update(gamepad1);
-            if (finishedUpdate) {
-                configurationCompleted = true;
-                MenuOptionExport[] menuExports = configurator.GetExport();
-                Configuration.alliance = Alliance.valueOf(menuExports[0].selection);
-                if (Objects.equals(menuExports[1].selection, "Left Of Park")) {
-                    Configuration.startingPos = StartingPos.LeftOfPark;
-                } else {
-                    Configuration.startingPos = StartingPos.RightOfPark;
-                }
 
-                if (Objects.equals(menuExports[2].selection, "Just Shoot")) {
-                    Configuration.autoMode = AutoMode.JustShoot;
-                } else if (Objects.equals(menuExports[2].selection, "Shoot Then Park")) {
-                    Configuration.autoMode = AutoMode.ShootThenPark;
-                } else if (Objects.equals(menuExports[2].selection, "Park")) {
-                    Configuration.autoMode = AutoMode.Park;
-                } else {
-                    Configuration.autoMode = AutoMode.Disabled;
-                }
-
-                if (Objects.equals(menuExports[3].selection, "Pure Odo")) {
-                    Configuration.aimingMode = TurretAimingMode.PureOdo;
-                } else {
-                    Configuration.aimingMode = TurretAimingMode.CamNudge;
-                }
-
-                if (Objects.equals(menuExports[4].selection, "Essential")) {
-                    Configuration.debugAmount = DebugAmount.Essential;
-                } else if (Objects.equals(menuExports[4].selection, "Extended")) {
-                    Configuration.debugAmount = DebugAmount.Extended;
-                }
-                else {
-                    Configuration.debugAmount = DebugAmount.All;
-                }
-
-                if (Objects.equals(menuExports[5].selection, "Audience")) {
-                    Configuration.autoGoal = FieldSide.Audience;
-                } else {
-                    Configuration.autoGoal = FieldSide.Scoring;
-                }
-
-                break;
-            }
-            telemetry.update();
-        }
-        if (!configurationCompleted) {
-            telemetry.addLine("ERR: Configuration not completed. Please rerun the opmode and configure correctly.");
-            telemetry.update();
-            requestOpModeStop();
-            return;
-        }
-        feedManager = new FeedManager(hardwareMap.get(DcMotor.class, "feed_motor"));
+        feedManager = new FeedManager(hardwareMap.get(DcMotor.class, BotConstants.feed));
         Localizer localizer = new PinpointLocalizer(hardwareMap, Constants.localizerConfig);
         follower = Constants.create(hardwareMap, localizer);
 
@@ -246,9 +207,12 @@ public class Auto extends LinearOpMode {
 
         while (opModeIsActive()) {
 
-            telemetry.addData("pose", follower.pose());
-            telemetry.addData("completion", follower.completion());
-            telemetry.addData("target", paths.get(0).endPose());
+            if(Configuration.debugAmount.ordinal() >= DebugAmount.Extended.ordinal()){
+                telemetry.addData("pose", follower.pose());
+                telemetry.addData("completion", follower.completion());
+                telemetry.addData("target", paths.get(0).endPose());
+            }
+
             follower.update();
             Scheduler.execute();
 
@@ -286,8 +250,7 @@ public class Auto extends LinearOpMode {
             }
             else if(state == AutoState.SHOOTING){
                 if(System.currentTimeMillis() - timePaused > shootTime){
-                    if(Configuration.autoMode == AutoMode.JustShoot) state = AutoState.DONE;
-                    else state = AutoState.MOVING_TO_PARK;
+                    state = Configuration.autoMode == AutoMode.JustShoot ? AutoState.DONE : AutoState.MOVING_TO_PARK;
                     schedule(follow(follower, paths.get(1)));
                     turretSystem.ToggleLaunch(follower.pose(), false, false);
                     feedManager.Stop();

@@ -12,24 +12,21 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.GainControl;
-import org.firstinspires.ftc.teamcode.Tuning.PathPoints;
+import org.firstinspires.ftc.teamcode.tuning.PathPoints;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.turret.TurretSystem;
-import org.firstinspires.ftc.teamcode.Tuning.BotConstants;
+import org.firstinspires.ftc.teamcode.tuning.BotConstants;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.Ball;
 import org.firstinspires.ftc.teamcode.util.ConfigMenu;
 import org.firstinspires.ftc.teamcode.util.Configuration;
 import org.firstinspires.ftc.teamcode.util.DebugAmount;
-import org.firstinspires.ftc.teamcode.util.MenuOptionExport;
 import org.firstinspires.ftc.teamcode.util.StartingPos;
-import org.firstinspires.ftc.teamcode.util.TurretAimingMode;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "TeleOp", group = "Comp")
 public class TeleOp extends LinearOpMode {
@@ -50,6 +47,46 @@ public class TeleOp extends LinearOpMode {
     public void runOpMode() {
         telemetry.log().add("TeleOp Init starting...");
         telemetry.update();
+
+        if (!Configuration.autoRan) {
+            ConfigMenu configurator = new ConfigMenu(telemetry);
+            boolean configurationCompleted = false;
+            //Handle menu
+            while (opModeInInit()) {
+                boolean finishedUpdate = configurator.Update(gamepad1);
+                if (finishedUpdate) {
+                    configurationCompleted = true;
+                    break;
+                }
+                telemetry.update();
+            }
+            if (!configurationCompleted) {
+                telemetry.log().add("ERR: Configuration not completed. Please rerun the opmode and configure correctly.");
+                telemetry.update();
+                requestOpModeStop();
+                return;
+            }
+            if (Configuration.alliance == Alliance.Blue) {
+                if (Configuration.startingPos == StartingPos.LeftOfPark) {
+                    localizer.setPose(PathPoints.blueStartLeftOfPark);
+                } else {
+                    localizer.setPose(PathPoints.blueStartRightOfPark);
+                }
+            } else {
+                if (Configuration.startingPos == StartingPos.LeftOfPark) {
+                    localizer.setPose(PathPoints.redStartLeftOfPark);
+                } else {
+                    localizer.setPose(PathPoints.redStartRightOfPark);
+                }
+            }
+        }
+        else{
+            telemetry.log().add("Auto config received");
+            telemetry.update();
+            localizer.setPose(Configuration.endingPos);
+            Configuration.autoRan = false;
+        }
+
         List<LynxModule> allHubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : allHubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
@@ -89,86 +126,25 @@ public class TeleOp extends LinearOpMode {
             exposure.setMode(ExposureControl.Mode.Manual);
             sleep(50);
         }
-        telemetry.log().add("Setting camera exposure...");
+        telemetry.log().add("Setting camera exposure to " + BotConstants.cameraExposureMs + " ms...");
         telemetry.update();
-        exposure.setExposure(6, TimeUnit.MILLISECONDS);
+        exposure.setExposure(BotConstants.cameraExposureMs, TimeUnit.MILLISECONDS);
         sleep(20);
         GainControl gain = vPortal.getCameraControl(GainControl.class);
-        gain.setGain(50);
+        telemetry.log().add("Setting camera gain to " + BotConstants.cameraGain + "...");
+        gain.setGain(BotConstants.cameraGain);
         sleep(20);
-        if (!Configuration.autoRan) {
-            ConfigMenu configurator = new ConfigMenu(telemetry);
-            boolean configurationCompleted = false;
 
-            //Handle menu
-            while (opModeInInit()) {
-                boolean finishedUpdate = configurator.Update(gamepad1);
-                if (finishedUpdate) {
-                    configurationCompleted = true;
-                    MenuOptionExport[] menuExports = configurator.GetExport();
-                    Configuration.alliance = Alliance.valueOf(menuExports[0].selection);
-                    if (Objects.equals(menuExports[1].selection, "Left Of Park")) {
-                        Configuration.startingPos = StartingPos.LeftOfPark;
-                    } else {
-                        Configuration.startingPos = StartingPos.RightOfPark;
-                    }
-
-                    if (Objects.equals(menuExports[3].selection, "Pure Odo")) {
-                        Configuration.aimingMode = TurretAimingMode.PureOdo;
-                    } else {
-                        Configuration.aimingMode = TurretAimingMode.CamNudge;
-                    }
-
-                    if (Objects.equals(menuExports[4].selection, "Essential")) {
-                        Configuration.debugAmount = DebugAmount.Essential;
-                    } else if (Objects.equals(menuExports[4].selection, "Extended")) {
-                        Configuration.debugAmount = DebugAmount.Extended;
-                    } else {
-                        Configuration.debugAmount = DebugAmount.All;
-                    }
-
-                    if (Configuration.alliance == Alliance.Blue) {
-                        if (Configuration.startingPos == StartingPos.LeftOfPark) {
-                            localizer.setPose(PathPoints.blueStartLeftOfPark);
-                        } else {
-                            localizer.setPose(PathPoints.blueStartRightOfPark);
-                        }
-                    } else {
-                        if (Configuration.startingPos == StartingPos.LeftOfPark) {
-                            localizer.setPose(PathPoints.redStartLeftOfPark);
-                        } else {
-                            localizer.setPose(PathPoints.redStartRightOfPark);
-                        }
-                    }
-
-                    break;
-                }
-                telemetry.update();
-            }
-            if (!configurationCompleted) {
-                telemetry.addLine("ERR: Configuration not completed. Please rerun the opmode and configure correctly.");
-                telemetry.update();
-                requestOpModeStop();
-                return;
-            }
-        }
-        else{
-            telemetry.addLine("Auto config received");
-            telemetry.update();
-            localizer.setPose(Configuration.endingPos);
-            Configuration.autoRan = false;
-        }
-
-        frontLeftMotor = hardwareMap.get(DcMotorEx.class, "fl_motor");
-        frontRightMotor = hardwareMap.get(DcMotorEx.class, "fr_motor");
-        rearLeftMotor = hardwareMap.get(DcMotorEx.class, "rl_motor");
-        rearRightMotor = hardwareMap.get(DcMotorEx.class, "rr_motor");
+        frontLeftMotor = hardwareMap.get(DcMotorEx.class, BotConstants.frontLeftDrive);
+        frontRightMotor = hardwareMap.get(DcMotorEx.class, BotConstants.frontRightDrive);
+        rearLeftMotor = hardwareMap.get(DcMotorEx.class, BotConstants.rearLeftDrive);
+        rearRightMotor = hardwareMap.get(DcMotorEx.class, BotConstants.rearRightDrive);
 
         frontRightMotor.setDirection(DcMotor.Direction.REVERSE);
         rearRightMotor.setDirection(DcMotor.Direction.REVERSE);
 
-        intake = hardwareMap.get(DcMotor.class, "intake_motor");
-        feedMotor = hardwareMap.get(DcMotor.class, "feed_motor");
+        intake = hardwareMap.get(DcMotor.class, BotConstants.intake);
+        feedMotor = hardwareMap.get(DcMotor.class, BotConstants.feed);
 
         waitForStart();
         localizer.update();

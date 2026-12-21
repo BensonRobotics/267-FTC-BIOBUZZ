@@ -1,28 +1,33 @@
-package org.firstinspires.ftc.teamcode.Tuning;
+package org.firstinspires.ftc.teamcode.tuning;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.util.ReadWriteFile;
-
-import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
-
-import java.io.File;
-import java.lang.reflect.Modifier;
 
 
 /**
  * The configuration (tuning values) for the turret system.
  */
 public class BotConstants {
-    /**
-     * Maximum distance the robot will be from the cluster. Measured in inches. Used for interpolating between the hoodMax, hoodMin, minSpeed, and maxSpeed variables.
-     */
-    public static double maxDistance = 100;
-    /**
-     * The maximum rotation of the axon servos
-     */
-    public static double axonRotLimit = 350;
+    //============= Drive motor name variables =============
+    public static String frontLeftDrive = "fl_motor";
+    public static String frontRightDrive = "fr_motor";
+    public static String rearLeftDrive = "rl_motor";
+    public static String rearRightDrive = "rr_motor";
+
+    //============= Misc motor name variables =============
+    public static String intake = "intake_motor";
+    public static String feed = "feed_motor";
+
+    //============= Turret motor name variables =============
+    public static String pollenFlywheel = "pollen_turret_flywheel";
+    public static String pollenHood = "pollen_turret_hood";
+    public static String pollenDrive = "pollen_turret_servo";
+    public static String pollenDriveFB = "pollen_turret_position";
+
+    public static String nectarFlywheel = "nectar_turret_flywheel";
+    public static String nectarHood = "nectar_turret_hood";
+    public static String nectarDrive = "nectar_turret_servo";
+    public static String nectarDriveFB = "nectar_turret_position";
+
 
     //============= Target variables =============
     /**
@@ -41,6 +46,17 @@ public class BotConstants {
      * The field pose of the blue audience-side hive
      */
     public static Pose blueAudienceHivePose = new Pose(84, 59);
+
+    //============= Camera config variables =============
+    /**
+     * The exposure of the arducam turret camera. Adjust at comp.
+     */
+    public static int cameraExposureMs = 6;
+    /**
+     * The gain of the arducam turret camera. Adjust at comp.
+     */
+    public static int cameraGain = 50;
+
 
     //============= Camera nudge mode variables =============
     /**
@@ -63,6 +79,16 @@ public class BotConstants {
 
     //============= Generic turret variables =============
     public static double launchDrivePositionTolerance = 6;
+    /**
+     * The maximum rotation of the axon servos
+     */
+    public static double axonRotLimit = 350;
+
+    //============= Launcher fallback variables =============
+    /**
+     * Maximum distance the robot will be from the cluster. Measured in inches. Used for interpolating between the hoodMax, hoodMin, minSpeed, and maxSpeed variables in launcher fallback.
+     */
+    public static double maxDistance = 100;
 
 
     //============= Nectar turret variables =============

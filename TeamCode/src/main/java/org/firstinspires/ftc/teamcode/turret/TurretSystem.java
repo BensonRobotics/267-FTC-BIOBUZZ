@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.Tuning.BotConstants;
+import org.firstinspires.ftc.teamcode.tuning.BotConstants;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.Ball;
 import org.firstinspires.ftc.teamcode.util.Configuration;
@@ -56,20 +56,20 @@ public class TurretSystem {
 
         ballType = type;
 
-        pollenTurretHood = hardwareMap.get(Servo.class, "pollen_turret_hood");
-        pollenTurretDrive = hardwareMap.get(Servo.class, "pollen_turret_servo");
-        pollenTurretDrivePosition = hardwareMap.get(AnalogInput.class, "pollen_turret_position");
-        pollenTurretFlywheel = hardwareMap.get(DcMotorEx.class, "pollen_turret_flywheel");
+        pollenTurretHood = hardwareMap.get(Servo.class, BotConstants.pollenHood);
+        pollenTurretDrive = hardwareMap.get(Servo.class, BotConstants.pollenDrive);
+        pollenTurretDrivePosition = hardwareMap.get(AnalogInput.class, BotConstants.pollenDriveFB);
+        pollenTurretFlywheel = hardwareMap.get(DcMotorEx.class, BotConstants.pollenFlywheel);
         pollenTurretFlywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         pollenTurretFlywheel.setPower(1);
         pollenTurretFlywheel.setVelocity(0);
         pollenTurretStatus = TurretStatus.READY_TO_FIRE;
 
         if (type != Ball.Pollen) {
-            nectarTurretDrive = hardwareMap.get(Servo.class, "nectar_turret_servo");
-            nectarTurretHood = hardwareMap.get(Servo.class, "nectar_turret_hood");
-            nectarTurretDrivePosition = hardwareMap.get(AnalogInput.class, "nectar_turret_position");
-            nectarTurretFlywheel = hardwareMap.get(DcMotorEx.class, "nectar_turret_flywheel");
+            nectarTurretDrive = hardwareMap.get(Servo.class, BotConstants.nectarDrive);
+            nectarTurretHood = hardwareMap.get(Servo.class, BotConstants.nectarHood);
+            nectarTurretDrivePosition = hardwareMap.get(AnalogInput.class, BotConstants.nectarDriveFB);
+            nectarTurretFlywheel = hardwareMap.get(DcMotorEx.class, BotConstants.nectarFlywheel);
             nectarTurretFlywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             nectarTurretFlywheel.setPower(1);
             nectarTurretFlywheel.setVelocity(0);
