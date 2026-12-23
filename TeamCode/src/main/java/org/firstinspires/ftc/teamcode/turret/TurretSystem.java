@@ -169,7 +169,7 @@ public class TurretSystem {
                     }
                 }
             }
-            if (cluster != null && pollenTurretStatus == TurretStatus.READY_TO_FIRE) {
+            if (cluster != null && pollenTurretStatus == TurretStatus.READY_TO_FIRE && (nectarTurretStatus == TurretStatus.READY_TO_FIRE || nectarTurretStatus == TurretStatus.OFF)) {
                 return Math.abs(cluster.ftcPose.yaw) < 50;
             }
         } else return currentOdoSide == currentScorableHiveSide;
