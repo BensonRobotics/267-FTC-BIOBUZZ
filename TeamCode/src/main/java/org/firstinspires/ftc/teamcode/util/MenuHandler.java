@@ -76,9 +76,9 @@ public class MenuHandler {
     }
 
     public MenuOptionExport[] ExportSelections() {
-        List<MenuOptionExport> exports = new ArrayList<MenuOptionExport>();
-        for (int i = 0; i < options.length; i++) {
-            exports.add(options[i].Export());
+        List<MenuOptionExport> exports = new ArrayList<>();
+        for (MenuOption option : options) {
+            exports.add(option.Export());
         }
         return exports.toArray(new MenuOptionExport[0]);
     }

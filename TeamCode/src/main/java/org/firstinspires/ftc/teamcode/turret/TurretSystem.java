@@ -279,7 +279,7 @@ public class TurretSystem {
         double pollenSpan = BotConstants.pollenTurretAxonOnePositionVoltage
                 - BotConstants.pollenTurretAxonZeroPositionVoltage;
 
-        double nectarTurretRotDegrees = 0;
+        double nectarTurretRotDegrees;
 
         if (ballType == Ball.Both) {
             double nectarSpan = BotConstants.nectarTurretAxonOnePositionVoltage
