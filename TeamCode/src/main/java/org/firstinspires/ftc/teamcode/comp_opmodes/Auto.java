@@ -9,12 +9,14 @@ import com.pedropathing.api.Paths;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.localization.Localizer;
+import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
@@ -32,6 +34,7 @@ import org.firstinspires.ftc.teamcode.util.ConfigMenu;
 import org.firstinspires.ftc.teamcode.util.Configuration;
 import org.firstinspires.ftc.teamcode.util.DebugAmount;
 import org.firstinspires.ftc.teamcode.util.FieldSide;
+import org.firstinspires.ftc.teamcode.util.ParkingSpot;
 import org.firstinspires.ftc.teamcode.util.StartingPos;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
@@ -78,6 +81,12 @@ public class Auto extends LinearOpMode {
             return;
         }
 
+        if(Configuration.alliance == Alliance.Blue){
+            gamepad1.setLedColor(0, 0, 1, Gamepad.LED_DURATION_CONTINUOUS);
+        }
+        else{
+            gamepad1.setLedColor(1, 0, 0, Gamepad.LED_DURATION_CONTINUOUS);
+        }
 
         telemetry.log().add("Init camera tag processer...");
         telemetry.update();
@@ -127,6 +136,25 @@ public class Auto extends LinearOpMode {
         List<Path> paths = new ArrayList<>();
 
         telemetry.log().add("Building path...");
+        
+        Pose park;
+        if(Configuration.alliance == Alliance.Blue){
+            if(Configuration.parkingSpot == ParkingSpot.Left){
+                park = PathPoints.blueParkLeft;
+            }
+            else{
+                park = PathPoints.blueParkRight;
+            }
+        }
+        else{
+            if(Configuration.parkingSpot == ParkingSpot.Left){
+                park = PathPoints.redParkLeft;
+            }
+            else{
+                park = PathPoints.redParkRight;
+            }
+        }
+        
         if (Configuration.alliance == Alliance.Blue) {
             if (Configuration.startingPos == StartingPos.LeftOfPark) {
                 localizer.setPose(PathPoints.blueStartLeftOfPark);
@@ -134,15 +162,15 @@ public class Auto extends LinearOpMode {
 
                 if(Configuration.autoMode == AutoMode.Park){
                     paths.add(Paths.line(PathPoints.blueStartLeftOfPark, PathPoints.blueAudienceGoalControlPoint).constant(PathPoints.blueStartLeftOfPark));
-                    paths.add(Paths.line(PathPoints.blueAudienceGoalControlPoint, PathPoints.bluePark).constant(PathPoints.blueStartLeftOfPark));
+                    paths.add(Paths.line(PathPoints.blueAudienceGoalControlPoint, park).constant(PathPoints.blueStartLeftOfPark));
                 }
                 else{
                     if (Configuration.autoGoal == FieldSide.Audience) {
                         paths.add(Paths.curve(PathPoints.blueStartLeftOfPark, PathPoints.blueAudienceGoalControlPoint, PathPoints.blueAudienceGoal).linear(PathPoints.blueStartLeftOfPark, PathPoints.blueAudienceGoal));
-                        paths.add(Paths.curve(PathPoints.blueAudienceGoal, PathPoints.blueAudienceGoalControlPoint, PathPoints.bluePark).linear(PathPoints.blueAudienceGoal, PathPoints.bluePark));
+                        paths.add(Paths.curve(PathPoints.blueAudienceGoal, PathPoints.blueAudienceGoalControlPoint, park).linear(PathPoints.blueAudienceGoal, park));
                     } else {
                         paths.add(Paths.curve(PathPoints.blueStartLeftOfPark, PathPoints.blueScoringGoalControlPoint, PathPoints.blueScoringGoal).linear(PathPoints.blueStartLeftOfPark, PathPoints.blueScoringGoal));
-                        paths.add(Paths.curve(PathPoints.blueScoringGoal, PathPoints.blueScoringGoalControlPoint, PathPoints.bluePark).linear(PathPoints.blueScoringGoal, PathPoints.bluePark));
+                        paths.add(Paths.curve(PathPoints.blueScoringGoal, PathPoints.blueScoringGoalControlPoint, park).linear(PathPoints.blueScoringGoal, park));
                     }
                 }
 
@@ -152,15 +180,15 @@ public class Auto extends LinearOpMode {
                 follower.setPose(PathPoints.blueStartRightOfPark);
                 if(Configuration.autoMode == AutoMode.Park){
                     paths.add(Paths.line(PathPoints.blueStartRightOfPark, PathPoints.blueAudienceGoalControlPoint).constant(PathPoints.blueStartRightOfPark));
-                    paths.add(Paths.line(PathPoints.blueAudienceGoalControlPoint, PathPoints.bluePark).constant(PathPoints.blueStartRightOfPark));
+                    paths.add(Paths.line(PathPoints.blueAudienceGoalControlPoint, park).constant(PathPoints.blueStartRightOfPark));
                 }
                 else{
                     if (Configuration.autoGoal == FieldSide.Audience) {
                         paths.add(Paths.curve(PathPoints.blueStartRightOfPark, PathPoints.blueAudienceGoalControlPoint, PathPoints.blueAudienceGoal).linear(PathPoints.blueStartRightOfPark, PathPoints.blueAudienceGoal));
-                        paths.add(Paths.curve(PathPoints.blueAudienceGoal, PathPoints.blueAudienceGoalControlPoint, PathPoints.bluePark).linear(PathPoints.blueAudienceGoal, PathPoints.bluePark));
+                        paths.add(Paths.curve(PathPoints.blueAudienceGoal, PathPoints.blueAudienceGoalControlPoint, park).linear(PathPoints.blueAudienceGoal, park));
                     } else {
                         paths.add(Paths.curve(PathPoints.blueStartRightOfPark, PathPoints.blueScoringGoalControlPoint, PathPoints.blueScoringGoal).linear(PathPoints.blueStartRightOfPark, PathPoints.blueScoringGoal));
-                        paths.add(Paths.curve(PathPoints.blueScoringGoal, PathPoints.blueScoringGoalControlPoint, PathPoints.bluePark).linear(PathPoints.blueScoringGoal, PathPoints.bluePark));
+                        paths.add(Paths.curve(PathPoints.blueScoringGoal, PathPoints.blueScoringGoalControlPoint, park).linear(PathPoints.blueScoringGoal, park));
                     }
                 }
             }
@@ -170,15 +198,15 @@ public class Auto extends LinearOpMode {
                 follower.setPose(PathPoints.redStartLeftOfPark);
                 if(Configuration.autoMode == AutoMode.Park){
                     paths.add(Paths.line(PathPoints.redStartLeftOfPark, PathPoints.redScoringGoalControlPoint).constant(PathPoints.redStartLeftOfPark));
-                    paths.add(Paths.line(PathPoints.redScoringGoalControlPoint, PathPoints.redPark).constant(PathPoints.redStartLeftOfPark));
+                    paths.add(Paths.line(PathPoints.redScoringGoalControlPoint, park).constant(PathPoints.redStartLeftOfPark));
                 }
                 else{
                     if (Configuration.autoGoal == FieldSide.Audience) {
                         paths.add(Paths.curve(PathPoints.redStartLeftOfPark, PathPoints.redAudienceGoalControlPoint, PathPoints.redAudienceGoal).linear(PathPoints.redStartLeftOfPark, PathPoints.redAudienceGoal));
-                        paths.add(Paths.curve(PathPoints.redAudienceGoal, PathPoints.redAudienceGoalControlPoint, PathPoints.redPark).linear(PathPoints.redAudienceGoal, PathPoints.redPark));
+                        paths.add(Paths.curve(PathPoints.redAudienceGoal, PathPoints.redAudienceGoalControlPoint, park).linear(PathPoints.redAudienceGoal, park));
                     } else {
                         paths.add(Paths.curve(PathPoints.redStartLeftOfPark, PathPoints.redScoringGoalControlPoint, PathPoints.redScoringGoal).linear(PathPoints.redStartLeftOfPark, PathPoints.redScoringGoal));
-                        paths.add(Paths.curve(PathPoints.redScoringGoal, PathPoints.redScoringGoalControlPoint, PathPoints.redPark).linear(PathPoints.redScoringGoal, PathPoints.redPark));
+                        paths.add(Paths.curve(PathPoints.redScoringGoal, PathPoints.redScoringGoalControlPoint, park).linear(PathPoints.redScoringGoal, park));
                     }
                 }
 
@@ -188,15 +216,15 @@ public class Auto extends LinearOpMode {
                 follower.setPose(PathPoints.redStartRightOfPark);
                 if(Configuration.autoMode == AutoMode.Park){
                     paths.add(Paths.line(PathPoints.redStartRightOfPark, PathPoints.redScoringGoalControlPoint).constant(PathPoints.redStartRightOfPark));
-                    paths.add(Paths.line(PathPoints.redScoringGoalControlPoint, PathPoints.redPark).constant(PathPoints.redStartRightOfPark));
+                    paths.add(Paths.line(PathPoints.redScoringGoalControlPoint, park).constant(PathPoints.redStartRightOfPark));
                 }
                 else{
                     if (Configuration.autoGoal == FieldSide.Audience) {
                         paths.add(Paths.curve(PathPoints.redStartRightOfPark, PathPoints.redAudienceGoalControlPoint, PathPoints.redAudienceGoal).linear(PathPoints.redStartRightOfPark, PathPoints.redAudienceGoal));
-                        paths.add(Paths.curve(PathPoints.redAudienceGoal, PathPoints.redAudienceGoalControlPoint, PathPoints.redPark).linear(PathPoints.redAudienceGoal, PathPoints.redPark));
+                        paths.add(Paths.curve(PathPoints.redAudienceGoal, PathPoints.redAudienceGoalControlPoint, park).linear(PathPoints.redAudienceGoal, park));
                     } else {
                         paths.add(Paths.curve(PathPoints.redStartRightOfPark, PathPoints.redScoringGoalControlPoint, PathPoints.redScoringGoal).linear(PathPoints.redStartRightOfPark, PathPoints.redScoringGoal));
-                        paths.add(Paths.curve(PathPoints.redScoringGoal, PathPoints.redScoringGoalControlPoint, PathPoints.redPark).linear(PathPoints.redScoringGoal, PathPoints.redPark));
+                        paths.add(Paths.curve(PathPoints.redScoringGoal, PathPoints.redScoringGoalControlPoint, park).linear(PathPoints.redScoringGoal, park));
                     }
                 }
 
@@ -276,6 +304,7 @@ public class Auto extends LinearOpMode {
         Configuration.endingPos = follower.pose();
         telemetry.update();
         vPortal.close();
+        gamepad1.setLedColor(0, 0, 0, Gamepad.LED_DURATION_CONTINUOUS);
     }
 
 }

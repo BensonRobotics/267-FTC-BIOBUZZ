@@ -48,6 +48,7 @@ public class TurretSystem {
     private TurretStatus nectarTurretStatus;
     private Ball ballType;
     private double pollenTurretVelocityTarget;
+    private double nectarTurretVelocityTarget;
 
 
     public void Initialize(HardwareMap hwMap, Telemetry tel, TurretAimingMode aim, Ball type, Pose robotOdo) {
@@ -112,6 +113,19 @@ public class TurretSystem {
 
     public boolean CheckForFlywheelSpeed() {
         return Math.abs(pollenTurretFlywheel.getVelocity() - pollenTurretVelocityTarget) < 150;
+    }
+
+    public int GetFlywheelSpinupPercentage(Ball turret){
+
+        if(turret == Ball.Pollen){
+            return pollenTurretVelocityTarget == 0 ? 0 : (int)Math.round(pollenTurretFlywheel.getVelocity() / pollenTurretVelocityTarget);
+        }
+        else if(turret == Ball.Nectar){
+            return nectarTurretVelocityTarget == 0 ? 0 : (int)Math.round(nectarTurretFlywheel.getVelocity() / nectarTurretVelocityTarget);
+        }
+        else{
+            return 0;
+        }
     }
 
     public boolean AutoToggle(List<AprilTagDetection> camData) {

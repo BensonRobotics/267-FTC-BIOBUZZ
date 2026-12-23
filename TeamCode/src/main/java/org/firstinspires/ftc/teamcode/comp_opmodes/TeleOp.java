@@ -8,6 +8,7 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
@@ -88,6 +89,12 @@ public class TeleOp extends LinearOpMode {
             Configuration.autoRan = false;
         }
 
+        if(Configuration.alliance == Alliance.Blue){
+            gamepad1.setLedColor(0, 0, 1, Gamepad.LED_DURATION_CONTINUOUS);
+        }
+        else{
+            gamepad1.setLedColor(1, 0, 0, Gamepad.LED_DURATION_CONTINUOUS);
+        }
         List<LynxModule> allHubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : allHubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
@@ -183,6 +190,8 @@ public class TeleOp extends LinearOpMode {
             turretSystem.AimTurrets(localizer.pose(), detections);
             turretSystem.ToggleLaunch(localizer.pose(), gamepad1.a, true);
 
+            gamepad1.rumble(turretSystem.GetFlywheelSpinupPercentage(Ball.Pollen), turretSystem.GetFlywheelSpinupPercentage(Ball.Nectar), Gamepad.RUMBLE_DURATION_CONTINUOUS);
+
             double heading = localizer.pose().heading() - headingOffset;
             double y = gamepad1.left_stick_y;
             double x = -gamepad1.left_stick_x;
@@ -242,5 +251,7 @@ public class TeleOp extends LinearOpMode {
             telemetry.update();
         }
         vPortal.close();
+        gamepad1.stopRumble();
+        gamepad1.setLedColor(0, 0, 0, Gamepad.LED_DURATION_CONTINUOUS);
     }
 }

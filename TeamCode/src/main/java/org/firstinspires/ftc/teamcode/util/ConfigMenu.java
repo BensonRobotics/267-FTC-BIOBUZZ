@@ -17,7 +17,8 @@ public class ConfigMenu {
                 new MenuOption("Auto Mode", new String[]{"Just Shoot", "Shoot Then Park", "Park", "Disabled"}),
                 new MenuOption("Camera targeting mode", new String[]{"Pure Odo", "Camera Nudge"}),
                 new MenuOption("Debug", new String[]{"Essential", "Extended", "All"}),
-                new MenuOption("Auto Goal", new String[]{"Audience", "Scoring"})
+                new MenuOption("Auto Goal", new String[]{"Audience", "Scoring"}),
+                new MenuOption("Auto park side", new String[]{"Left", "Right"})
        });
     }
 
@@ -85,6 +86,12 @@ public class ConfigMenu {
             Configuration.autoGoal = FieldSide.Audience;
         } else {
             Configuration.autoGoal = FieldSide.Scoring;
+        }
+
+        if (Objects.equals(menuExports[6].selection, "Left")) {
+            Configuration.parkingSpot = ParkingSpot.Left;
+        } else {
+            Configuration.parkingSpot = ParkingSpot.Right;
         }
     }
 }
