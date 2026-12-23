@@ -10,7 +10,7 @@ public class ConfigMenu {
     MenuHandler menuHandler;
     MenuOptionExport[] menuExports;
 
-    public ConfigMenu(Telemetry telemetry) {
+    public ConfigMenu(Telemetry telemetry, Gamepad gamepad) {
         menuHandler = new MenuHandler(telemetry, new MenuOption[]{
                 new MenuOption("Alliance", new String[]{"Blue", "Red"}),
                 new MenuOption("Starting position", new String[]{"Left Of Park", "Right Of Park"}),
@@ -19,7 +19,7 @@ public class ConfigMenu {
                 new MenuOption("Debug", new String[]{"Essential", "Extended", "All"}),
                 new MenuOption("Auto Goal", new String[]{"Audience", "Scoring"}),
                 new MenuOption("Auto park side", new String[]{"Left", "Right"})
-       });
+       }, gamepad);
     }
 
     public boolean Update(Gamepad gamepad1) {

@@ -49,7 +49,7 @@ public class TeleOp extends LinearOpMode {
         telemetry.update();
 
         if (!Configuration.autoRan) {
-            ConfigMenu configurator = new ConfigMenu(telemetry);
+            ConfigMenu configurator = new ConfigMenu(telemetry, gamepad1);
             boolean configurationCompleted = false;
             //Handle menu
             while (opModeInInit()) {

@@ -174,7 +174,7 @@ public class Auto extends LinearOpMode {
         limelight.start();
 
 
-        ConfigMenu configurator = new ConfigMenu(telemetry);
+        ConfigMenu configurator = new ConfigMenu(telemetry, gamepad1);
         boolean configurationCompleted = false;
 
         //Handle menu

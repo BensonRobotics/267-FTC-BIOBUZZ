@@ -60,7 +60,7 @@ public class Auto extends LinearOpMode {
         for (LynxModule hub : allHubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
-        ConfigMenu configurator = new ConfigMenu(telemetry);
+        ConfigMenu configurator = new ConfigMenu(telemetry, gamepad1);
         boolean configurationCompleted = false;
 
         //Handle menu
