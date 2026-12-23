@@ -6,7 +6,6 @@ public class Configuration {
     public static Alliance alliance = Alliance.Blue;
     public static StartingPos startingPos = StartingPos.LeftOfPark;
     public static Pose endingPos = null;
-    public static double turretWireWrapAmount;
     public static AutoMode autoMode = AutoMode.JustShoot;
     public static FieldSide autoGoal;
 

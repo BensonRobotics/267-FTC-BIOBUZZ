@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.tuning;
 
 import com.pedropathing.math.Pose;
 
+import org.firstinspires.ftc.teamcode.util.Ball;
+
 
 /**
  * The configuration (tuning values) for the turret system.
@@ -79,6 +81,7 @@ public class BotConstants {
 
     //============= Generic turret variables =============
     public static double launchDrivePositionTolerance = 6;
+    public static Ball turretType = Ball.Both;
     /**
      * The maximum rotation of the axon servos
      */

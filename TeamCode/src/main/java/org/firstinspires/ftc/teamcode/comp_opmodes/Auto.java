@@ -279,7 +279,7 @@ public class Auto extends LinearOpMode {
             }
             else if(state == AutoState.FLYWHEEL_SPINNING_UP){
                 turretSystem.ToggleLaunch(follower.pose(), true, true);
-                if(turretSystem.CheckForFlywheelSpeed() & turretSystem.pollenTurretFlywheel.getVelocity() != 0){
+                if(turretSystem.CheckForFlywheelSpeed(BotConstants.turretType) & turretSystem.pollenTurretFlywheel.getVelocity() != 0){
                     state = AutoState.FLYWHEEL_AT_SPEED;
                 }
             }
