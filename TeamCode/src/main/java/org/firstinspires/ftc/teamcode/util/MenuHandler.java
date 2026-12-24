@@ -19,6 +19,7 @@ public class MenuHandler {
         options = optionsIn;
         gamepad1 = null;
     }
+
     public MenuHandler(Telemetry tel, MenuOption[] optionsIn, Gamepad gamepad) {
         this.telemetry = tel;
         options = optionsIn;
@@ -58,11 +59,13 @@ public class MenuHandler {
         } else if (currentMenuIdx < 0) {
             currentMenuIdx = options.length - 1;
         }
+
+
         assert gamepad1 != null;
         gamepad1.rumble(0, 0.5, 25);
     }
 
-    public int GetCurrentSelection(){
+    public int GetCurrentSelection() {
         return currentMenuIdx;
     }
 

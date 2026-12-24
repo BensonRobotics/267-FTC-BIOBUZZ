@@ -4,6 +4,8 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 public class ConfigMenu {
@@ -15,12 +17,13 @@ public class ConfigMenu {
                 new MenuOption("Alliance", new String[]{"Blue", "Red"}),
                 new MenuOption("Starting position", new String[]{"Left Of Park", "Right Of Park"}),
                 new MenuOption("Auto Mode", new String[]{"Just Shoot", "Shoot Then Park", "Park", "Disabled"}),
-                new MenuOption("Camera targeting mode", new String[]{"Pure Odo", "Camera Nudge"}),
-                new MenuOption("Debug", new String[]{"Essential", "Extended", "All"}),
                 new MenuOption("Auto Goal", new String[]{"Audience", "Scoring"}),
                 new MenuOption("Auto park side", new String[]{"Left", "Right"}),
-                new MenuOption("Feed Mode", new String[]{"Mixed", "Completely manual"})
-       }, gamepad);
+                new MenuOption("Debug", new String[]{"Essential", "Extended", "All"}),
+                new MenuOption("Feed Mode", new String[]{"Mixed", "Completely manual"}),
+                new MenuOption("Camera targeting mode", new String[]{"Pure Odo", "Camera Nudge"}),
+
+        }, gamepad);
     }
 
     public boolean Update(Gamepad gamepad1) {
@@ -68,13 +71,19 @@ public class ConfigMenu {
             Configuration.autoMode = AutoMode.Disabled;
         }
 
-        if (Objects.equals(menuExports[3].selection, "Pure Odo")) {
-            Configuration.aimingMode = TurretAimingMode.PureOdo;
+        if (Objects.equals(menuExports[3].selection, "Audience")) {
+            Configuration.autoGoal = FieldSide.Audience;
         } else {
-            Configuration.aimingMode = TurretAimingMode.CamNudge;
+            Configuration.autoGoal = FieldSide.Scoring;
         }
 
-        if (Objects.equals(menuExports[4].selection, "Essential")) {
+        if (Objects.equals(menuExports[4].selection, "Left")) {
+            Configuration.parkingSpot = ParkingSpot.Left;
+        } else {
+            Configuration.parkingSpot = ParkingSpot.Right;
+        }
+
+        if (Objects.equals(menuExports[5].selection, "Essential")) {
             Configuration.debugAmount = DebugAmount.Essential;
         } else if (Objects.equals(menuExports[4].selection, "Extended")) {
             Configuration.debugAmount = DebugAmount.Extended;
@@ -83,22 +92,16 @@ public class ConfigMenu {
             Configuration.debugAmount = DebugAmount.All;
         }
 
-        if (Objects.equals(menuExports[5].selection, "Audience")) {
-            Configuration.autoGoal = FieldSide.Audience;
-        } else {
-            Configuration.autoGoal = FieldSide.Scoring;
-        }
-
-        if (Objects.equals(menuExports[6].selection, "Left")) {
-            Configuration.parkingSpot = ParkingSpot.Left;
-        } else {
-            Configuration.parkingSpot = ParkingSpot.Right;
-        }
-
-        if (Objects.equals(menuExports[7].selection, "Mixed")) {
+        if (Objects.equals(menuExports[6].selection, "Mixed")) {
             Configuration.feedMode = FeedMode.MIXED;
         } else {
             Configuration.feedMode = FeedMode.MANUAL;
+        }
+
+        if (Objects.equals(menuExports[7].selection, "Pure Odo")) {
+            Configuration.aimingMode = TurretAimingMode.PureOdo;
+        } else {
+            Configuration.aimingMode = TurretAimingMode.CamNudge;
         }
     }
 }
