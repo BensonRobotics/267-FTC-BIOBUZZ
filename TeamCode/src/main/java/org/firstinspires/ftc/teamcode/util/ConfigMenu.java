@@ -18,7 +18,8 @@ public class ConfigMenu {
                 new MenuOption("Camera targeting mode", new String[]{"Pure Odo", "Camera Nudge"}),
                 new MenuOption("Debug", new String[]{"Essential", "Extended", "All"}),
                 new MenuOption("Auto Goal", new String[]{"Audience", "Scoring"}),
-                new MenuOption("Auto park side", new String[]{"Left", "Right"})
+                new MenuOption("Auto park side", new String[]{"Left", "Right"}),
+                new MenuOption("Feed Mode", new String[]{"Mixed", "Completely manual"})
        }, gamepad);
     }
 
@@ -92,6 +93,12 @@ public class ConfigMenu {
             Configuration.parkingSpot = ParkingSpot.Left;
         } else {
             Configuration.parkingSpot = ParkingSpot.Right;
+        }
+
+        if (Objects.equals(menuExports[7].selection, "Mixed")) {
+            Configuration.feedMode = FeedMode.MIXED;
+        } else {
+            Configuration.feedMode = FeedMode.MANUAL;
         }
     }
 }

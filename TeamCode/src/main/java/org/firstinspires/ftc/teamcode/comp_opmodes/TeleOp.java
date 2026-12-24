@@ -15,6 +15,7 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.Exposur
 import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.GainControl;
 import org.firstinspires.ftc.teamcode.tuning.PathPoints;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.turret.FeedManager;
 import org.firstinspires.ftc.teamcode.turret.TurretSystem;
 import org.firstinspires.ftc.teamcode.tuning.BotConstants;
 import org.firstinspires.ftc.teamcode.util.Alliance;
@@ -22,6 +23,7 @@ import org.firstinspires.ftc.teamcode.util.Ball;
 import org.firstinspires.ftc.teamcode.util.ConfigMenu;
 import org.firstinspires.ftc.teamcode.util.Configuration;
 import org.firstinspires.ftc.teamcode.util.DebugAmount;
+import org.firstinspires.ftc.teamcode.util.FeedMode;
 import org.firstinspires.ftc.teamcode.util.StartingPos;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
@@ -42,6 +44,7 @@ public class TeleOp extends LinearOpMode {
     Localizer localizer;
     double headingOffset;
     TurretSystem turretSystem;
+    FeedManager feedManager;
 
     @Override
     public void runOpMode() {
@@ -154,6 +157,7 @@ public class TeleOp extends LinearOpMode {
 
         intake = hardwareMap.get(DcMotor.class, BotConstants.intake);
         feedMotor = hardwareMap.get(DcMotor.class, BotConstants.feed);
+        feedManager = new FeedManager(feedMotor);
 
         waitForStart();
         localizer.update();
@@ -189,6 +193,19 @@ public class TeleOp extends LinearOpMode {
 
             turretSystem.AimTurrets(localizer.pose(), detections);
             turretSystem.ToggleLaunch(localizer.pose(), gamepad1.a, true);
+
+
+
+            if(Configuration.feedMode == FeedMode.MIXED && gamepad1.a && turretSystem.CheckForFlywheelSpeed(Ball.Both)){
+                feedManager.Throw();
+            }
+            else if (gamepad1.left_bumper) {
+                feedManager.FeedLauncher();
+            } else if (gamepad1.right_bumper) {
+                feedManager.FeedOut();
+            } else {
+                feedManager.Stop();
+            }
 
             gamepad1.rumble(turretSystem.GetFlywheelSpinupPercentage(Ball.Pollen), turretSystem.GetFlywheelSpinupPercentage(Ball.Nectar), Gamepad.RUMBLE_DURATION_CONTINUOUS);
 
@@ -233,13 +250,7 @@ public class TeleOp extends LinearOpMode {
                 telemetry.addData("Rear right motor power: ", rearRightMotor.getPower());
             }
 
-            if (gamepad1.left_bumper) {
-                feedMotor.setPower(feedSpeed);
-            } else if (gamepad1.right_bumper) {
-                feedMotor.setPower(-feedSpeed);
-            } else {
-                feedMotor.setPower(0);
-            }
+
 
             if (gamepad1.right_trigger_pressed) {
                 intake.setPower(intakeSpeed);

@@ -2,50 +2,58 @@ package org.firstinspires.ftc.teamcode.turret;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 
+import org.firstinspires.ftc.teamcode.tuning.BotConstants;
+import org.firstinspires.ftc.teamcode.util.FeedMState;
+
 public class FeedManager {
     public DcMotor feedMotor;
-    private final double speed = -1;
-    private boolean throwing = false;
+    private final double speed = BotConstants.feedSpeed;
     private double throwTime;
-    private boolean stopAfterThrow = false;
+    private FeedMState state = FeedMState.STOPPED;
     public FeedManager(DcMotor ifeedMotor){
         feedMotor = ifeedMotor;
     }
 
     public void FeedLauncher(){
-        feedMotor.setPower(speed);
+        state = FeedMState.TOWARDS_LAUNCHER;
     }
 
     public void FeedOut(){
-        feedMotor.setPower(-speed);
+        state = FeedMState.AWAY_LAUNCHER;
     }
 
     public void Stop(){
-        feedMotor.setPower(0);
+        state = FeedMState.STOPPED;
     }
 
 
     public void Update(){
-        if(throwing){
-            if(System.currentTimeMillis() - throwTime < 100){
-                feedMotor.setPower(1);
-            }
-            else if(System.currentTimeMillis() - throwTime >= 100 && System.currentTimeMillis() - throwTime < 200){
-                feedMotor.setPower(-1);
-            }
-            else{
-                if(!stopAfterThrow) feedMotor.setPower(speed);
-                else feedMotor.setPower(0);
-                throwing = false;
-            }
+        switch (state) {
+            case STOPPED:
+                feedMotor.setPower(0);
+                break;
+            case TOWARDS_LAUNCHER:
+                feedMotor.setPower(speed);
+                break;
+            case AWAY_LAUNCHER:
+                feedMotor.setPower(-speed);
+                break;
+            case THROWING:
+                if(System.currentTimeMillis() - throwTime < 100){
+                    feedMotor.setPower(1);
+                }
+                else if(System.currentTimeMillis() - throwTime >= 100 && System.currentTimeMillis() - throwTime < 200){
+                    feedMotor.setPower(-1);
+                }
+                else{
+                    state = FeedMState.TOWARDS_LAUNCHER;
+                }
+                break;
         }
     }
-    public void Throw(boolean istopAfterThrow){
-        if(istopAfterThrow){
-            stopAfterThrow = true;
-        }
-        if(throwing) return;
-        throwing = true;
+    public void Throw(){
+        if(state == FeedMState.THROWING) return;
+        state = FeedMState.THROWING;
         throwTime = System.currentTimeMillis();
     }
 

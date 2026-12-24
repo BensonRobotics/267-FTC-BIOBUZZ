@@ -13,4 +13,5 @@ public class Configuration {
     public static boolean autoRan = false;
     public static DebugAmount debugAmount;
     public static ParkingSpot parkingSpot;
+    public static FeedMode feedMode = FeedMode.MIXED;
 }

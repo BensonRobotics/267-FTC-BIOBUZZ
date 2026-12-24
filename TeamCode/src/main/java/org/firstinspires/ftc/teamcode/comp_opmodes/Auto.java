@@ -272,29 +272,31 @@ public class Auto extends LinearOpMode {
                 }
             }
 
-            if(state == AutoState.WAITING_FOR_GOAL_VIEW){
-                if(turretSystem.AutoToggle(detections)){
-                    state = AutoState.FLYWHEEL_SPINNING_UP;
-                }
-            }
-            else if(state == AutoState.FLYWHEEL_SPINNING_UP){
-                turretSystem.ToggleLaunch(follower.pose(), true, true);
-                if(turretSystem.CheckForFlywheelSpeed(BotConstants.turretType) & turretSystem.pollenTurretFlywheel.getVelocity() != 0){
-                    state = AutoState.FLYWHEEL_AT_SPEED;
-                }
-            }
-            else if(state == AutoState.FLYWHEEL_AT_SPEED){
-                feedManager.Throw(false);
-                timePaused = System.currentTimeMillis();
-                state = AutoState.SHOOTING;
-            }
-            else if(state == AutoState.SHOOTING){
-                if(System.currentTimeMillis() - timePaused > shootTime){
-                    state = Configuration.autoMode == AutoMode.JustShoot ? AutoState.DONE : AutoState.MOVING_TO_PARK;
-                    schedule(follow(follower, paths.get(1)));
-                    turretSystem.ToggleLaunch(follower.pose(), false, false);
-                    feedManager.Stop();
-                }
+            switch (state){
+                case WAITING_FOR_GOAL_VIEW:
+                    if(turretSystem.AutoToggle(detections)){
+                        state = AutoState.FLYWHEEL_SPINNING_UP;
+                    }
+                    break;
+                case FLYWHEEL_SPINNING_UP:
+                    turretSystem.ToggleLaunch(follower.pose(), true, true);
+                    if(turretSystem.CheckForFlywheelSpeed(BotConstants.turretType) & turretSystem.pollenTurretFlywheel.getVelocity() != 0){
+                        state = AutoState.FLYWHEEL_AT_SPEED;
+                    }
+                    break;
+                case FLYWHEEL_AT_SPEED:
+                    feedManager.Throw();
+                    timePaused = System.currentTimeMillis();
+                    state = AutoState.SHOOTING;
+                    break;
+                case SHOOTING:
+                    if(System.currentTimeMillis() - timePaused > shootTime){
+                        state = Configuration.autoMode == AutoMode.JustShoot ? AutoState.DONE : AutoState.MOVING_TO_PARK;
+                        schedule(follow(follower, paths.get(1)));
+                        turretSystem.ToggleLaunch(follower.pose(), false, false);
+                        feedManager.Stop();
+                    }
+                    break;
             }
             telemetry.addData("State: ", state);
             feedManager.Update();

@@ -30,6 +30,8 @@ public class BotConstants {
     public static String nectarDrive = "nectar_turret_servo";
     public static String nectarDriveFB = "nectar_turret_position";
 
+    //============= Misc =============
+    public static double feedSpeed = -1;
 
     //============= Target variables =============
     /**
